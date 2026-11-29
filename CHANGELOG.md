@@ -6,6 +6,13 @@ uses semantic-ish versioning while pre-1.0.
 
 ## Unreleased
 
+**Fixed, security (#221).** Remove the emSign ECC Root CA - G3 and Comodo AAA
+Services root from the pinned Bookworm system trust stores used by the KBS and
+composed-agent images. Image builds check both the concatenated CA bundle and
+OpenSSL hashed CA directory after pruning. Before rollout, deployment owners
+must rebuild affected images and repin and approve their image and launch
+measurements; this change does not establish the state of a deployed image.
+
 **Added, experimental.** Opt-in `wcm.hybrid_seal` and an explicit KBS
 `transport_profile` for ML-KEM-768 + X25519 key/share sealing using finalized
 NIST SP 800-227 / SP 800-56C guidance and AES-256-GCM. Versioned descriptors
