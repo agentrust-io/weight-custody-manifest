@@ -1,6 +1,6 @@
 # Experimental hybrid key-share protection
 
-Status: local opt-in SDK candidate, using finalized NIST guidance. The WCM
+Status: opt-in experimental SDK feature, using finalized NIST guidance. The WCM
 wire format is experimental; it is not a NIST-standardized envelope or a
 FIPS-validated module. No deployment, hardware validation, manifest-schema
 change or default-profile migration is included.
@@ -203,9 +203,9 @@ The native Windows run excluded the Bash/jq workflow test file. The complete
 [local Linux matrix](validation/hybrid-key-sealing-linux-2026-11-12.md) subsequently
 passed on Python 3.11, 3.12 and 3.13. Repository CI remains a merge gate.
 
-Before merge: independent protocol review, maintainer agreement on the profile,
-and the existing Linux CI/version matrix. Before deployment: qualify protected
-key storage and quote binding, integrate both transport hops and enforce the
+Independent protocol review remains necessary; inclusion in the SDK and passing
+CI are not deployment qualification. Before deployment, qualify protected key
+storage and quote binding, integrate both transport hops and enforce the
 application's authenticated key/grant/rotation/recovery policies.
 
 ## Sources

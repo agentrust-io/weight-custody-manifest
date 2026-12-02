@@ -1,6 +1,6 @@
 # Experimental loaded-model integrity checks
 
-Status: opt-in SDK proposal. No change to the manifest schema, release protocol,
+Status: opt-in experimental SDK feature. No change to the manifest schema, release protocol,
 default KBS checks, existing memory sweep, or default runtime behavior.
 
 ## The question this answers

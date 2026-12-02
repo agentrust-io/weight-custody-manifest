@@ -4,7 +4,12 @@ Notable changes to the Weight Custody Manifest specification and Python SDK.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/); the SDK
 uses semantic-ish versioning while pre-1.0.
 
-## Unreleased
+## 0.34.0 - Unreleased
+
+Release preparation since 0.33.1; publication remains subject to maintainer
+review. The manifest schema remains v1. Both new capabilities below are opt-in;
+the default transport remains X25519. Existing callers should review the input
+and integer compatibility changes before upgrading.
 
 **Fixed, security (#221).** Remove the emSign ECC Root CA - G3 and Comodo AAA
 Services root from the pinned Bookworm system trust stores used by the KBS and
@@ -182,6 +187,20 @@ one).
 other non-integer sequence values. Chain verification no longer treats `true`
 as index 1, and signing refuses a malformed previous sequence. Valid integer
 records retain their existing signed bytes and verification behavior.
+Construction and deserialization also validate sequences: Boolean/non-integer
+values raise `TypeError`, and negative values raise `ValueError`, before a
+caller can invoke verification.
+
+**Validation and maintenance.** Add bounded custody lifecycle sequences (#248)
+and composed platform-gate tests through sealed key release (#219). Validate
+universal dependency-lock changes in CI (#249), preserve supported-platform
+coverage when updating locks (#267, #265, #266), update tooling dependencies
+(#220), and refresh pinned workflow actions (#250, #261, #268). These are
+software regression and build checks, not additional live hardware validation.
+
+**Thanks.** Thanks to @noah-ing, @drk-ram, @dinakarjs, @patschmittdev,
+@zohebk8s, @zohebs341, @rajnisht7 and @imran-siddique for code, tests and review
+included in this release, and to Dependabot for dependency maintenance.
 
 ## 0.33.1 - 2026-10-19
 

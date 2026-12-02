@@ -25,25 +25,29 @@ Reference implementation of the [Weight Custody Manifest](../SPEC.md):
   verification, validated against a live Azure SEV-SNP report and the real AMD
   Milan chain (RSA-PSS) - the latter committed as a CI fixture.
 
-> **Pre-1.0, tracking a pre-1.0 spec. Not ready to build against.**
-> The cert-chain + signature + nonce-binding **machinery is validated against real
-> hardware**: an AMD SEV-SNP report and the real VCEK→ASK→ARK Milan chain (this is
-> what surfaced and fixed the RSA-PSS bug). What is still **not** validated: the
-> `/dev/sev-guest` ioctl offsets in `_hw_providers` (Azure uses the vTPM path
-> instead - see `snp.extract_snp_report_from_hcl`), and the **NVIDIA GPU** path,
-> which stays provisional until an H100 CC report is captured. None of this closes
-> the key-extraction hole (open question 8.8): a physically-extracted key produces
-> a genuinely valid signature that passes every check. Wipe-on-lapse bounds
-> exposure only if the clock cannot be stalled (`trusted_time_source` →
-> `time_floor`) and only against an operator who cannot forge attestation.
-> Intel TDX validation, GPU-side quote verification, and the reproducible
-> reference KBS image are **not** here yet - see the repo `ROADMAP.md`.
+> **Pre-1.0 public review release. Not a production security certification.**
+> The SDK verifies captured AMD SEV-SNP, Intel TDX and NVIDIA H100 evidence
+> offline, and includes the reference KBS server and CI checks for reproducible
+> image builds. These checks do not qualify a deployment. Native bare-metal
+> `/dev/*-guest` providers remain provisional; see [ROADMAP.md](../ROADMAP.md).
+> Wipe-on-lapse depends on the runtime's trusted time and enforcement, and
+> captured evidence does not resolve the physical-owner key-extraction limit.
+> See [LIMITATIONS.md](../LIMITATIONS.md) and [THREAT-MODEL.md](../THREAT-MODEL.md).
 
 ## What it does
 
 An opt-in, experimental [loaded-model integrity module](../docs/model-memory-integrity.md)
 checks named serving buffers after loading and before dispatch. It supplements
 existing custody checks and does not change key-release policy by default.
+
+An opt-in, experimental [hybrid key/share transport](../docs/hybrid-key-sealing.md)
+combines ML-KEM-768 and X25519 with AES-256-GCM. In the KBS release profile, both recipient keys must be bound
+to verified CPU quote evidence; that profile refuses classical fallback and
+structural-only evidence waivers. The default X25519 transport is unchanged.
+This is not a FIPS-validated module or an end-to-end post-quantum guarantee.
+
+For SDK 0.34.0, review the [upgrade notes](../docs/changelog.md) and the complete
+[compatibility changes](../CHANGELOG.md) before upgrading existing integrations.
 
 Layer 1 (authority):
 

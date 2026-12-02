@@ -48,7 +48,7 @@ plugins:
         releasing model weights only to an approved, attested runtime. A signed
         manifest binds encrypted weights to a release policy, and a key broker
         releases the decryption key only to a workload whose attestation matches
-        it. The reference SDK is Apache-2.0 and runs 97 portable conformance
+        it. The reference SDK is Apache-2.0 and runs 104 portable conformance
         vectors offline, which are a self-test and not certification. Against
         an operator who physically owns the hardware, WCM offers accountability,
         not cryptographic custody.
@@ -69,6 +69,8 @@ plugins:
         Guides:
           - reference-kbs.md
           - protected-runtime-evidence.md
+          - hybrid-key-sealing.md
+          - model-memory-integrity.md
         Project:
           - limitations.md
           - roadmap.md
@@ -119,6 +121,8 @@ nav:
       - Restricted firmware candidate: broker-restricted-firmware.md
       - Partner hardware validation: partner-hardware-validation.md
       - Protected-runtime evidence: protected-runtime-evidence.md
+      - Experimental hybrid key/share sealing: hybrid-key-sealing.md
+      - Experimental loaded-model integrity: model-memory-integrity.md
       - Runnable examples: https://github.com/agentrust-io/integrations/tree/main/examples/weight-custody-manifest
   - Project:
       - Roadmap: roadmap.md
