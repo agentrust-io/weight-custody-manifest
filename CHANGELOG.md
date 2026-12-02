@@ -198,6 +198,13 @@ coverage when updating locks (#267, #265, #266), update tooling dependencies
 (#220), and refresh pinned workflow actions (#250, #261, #268). These are
 software regression and build checks, not additional live hardware validation.
 
+**Build dependencies.** Regenerate the reference KBS runtime and build locks
+with `python/tools/gen_kbs_lock.py` for this release. All artifacts retain
+SHA-256 pins, the declared dependency bounds and the Linux/Python 3.12 image
+target. The runtime update includes FastAPI, Starlette, Pydantic, cryptography
+50.x and Uvicorn; FastAPI also adds `opentelemetry-api`. Rebuild and reapprove
+image/launch measurements when adopting these dependency versions.
+
 **Thanks.** Thanks to @noah-ing, @drk-ram, @dinakarjs, @patschmittdev,
 @zohebk8s, @zohebs341, @rajnisht7 and @imran-siddique for code, tests and review
 included in this release, and to Dependabot for dependency maintenance.

@@ -29,7 +29,9 @@ publication. The SDK version is 0.34.0; the manifest schema remains v1.
 - **Build and regression coverage** adds custody lifecycle and composed release
   tests, validates universal dependency locks and updates pinned dependencies.
   KBS and composed-agent image builds remove two affected CA roots and check
-  both system trust-store representations.
+  both system trust-store representations. The reference KBS runtime and build
+  dependency locks are regenerated within the existing declared version bounds;
+  adopt them through a rebuilt, reapproved image.
 
 ### Before upgrading
 
