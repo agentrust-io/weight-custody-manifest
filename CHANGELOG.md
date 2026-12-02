@@ -206,8 +206,7 @@ target. The runtime update includes FastAPI, Starlette, Pydantic, cryptography
 image/launch measurements when adopting these dependency versions.
 
 **Thanks.** Thanks to @noah-ing, @drk-ram, @dinakarjs, @patschmittdev,
-@zohebk8s, @zohebs341, @rajnisht7 and @imran-siddique for code, tests and review
-included in this release, and to Dependabot for dependency maintenance.
+@rajnisht7 and @imran-siddique for code, tests and review included in this release.
 
 ## 0.33.1 - 2026-10-19
 
