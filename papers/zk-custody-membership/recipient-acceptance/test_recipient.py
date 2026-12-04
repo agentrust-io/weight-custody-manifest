@@ -84,7 +84,18 @@ def main():
     changed["proof_hex"] = proof.hex()
     result = submit(r, proof=encode(changed))
     assert result["reason"] == "historical-proof-invalid"
+    assert result["historical"]["verification_outcome"] == "invalid-proof"
     record("invalid-proof", r, result)
+
+    r = receiver("invalid-holder-signature")
+    changed = json.loads(bundle)
+    signature = bytearray.fromhex(changed["approvals"][0]["signature_hex"])
+    signature[0] ^= 1
+    changed["approvals"][0]["signature_hex"] = signature.hex()
+    result = submit(r, proof=encode(changed))
+    assert result["reason"] == "historical-proof-invalid"
+    assert result["historical"]["verification_outcome"] == "invalid-authorization"
+    record("invalid-holder-signature", r, result)
 
     for name, field in (("changed-challenge", "challenge"), ("changed-context", "policy_digest"),
                         ("changed-request", "request_digest"), ("changed-epoch", "epoch")):

@@ -6,6 +6,8 @@ uses semantic-ish versioning while pre-1.0.
 
 ## Unreleased (after 0.34.0)
 
+**Research hardening.** Bound native custody-proof verifier output, deadlines and concurrent admission; clean up child processes and separate execution failures from invalid proofs. Fingerprinting and verification use one detached proof input. Windows Job Objects and POSIX process groups have different documented containment guarantees.
+
 **Fixed.** Refuse malformed external conformance-result identities and duplicate
 IDs before scoring, instead of converting IDs or silently overwriting a row.
 The CLI reports input diagnostics; well-formed empty or incomplete results

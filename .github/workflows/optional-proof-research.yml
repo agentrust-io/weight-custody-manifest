@@ -46,6 +46,9 @@ jobs:
           go vet ./...
           go test -count=1 ./...
           go build -trimpath -o "$RUNNER_TEMP/wcm-zk" .
+      - name: Check bounded verifier process and result boundaries
+        working-directory: papers/zk-custody-membership/recipient-acceptance
+        run: python -W error::ResourceWarning -m unittest -v test_verifier_process
       - name: Fresh proof verification and durable recipient cases
         working-directory: papers/zk-custody-membership
         shell: bash

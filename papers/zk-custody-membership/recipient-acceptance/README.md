@@ -35,6 +35,55 @@ call. No private witness, proving key, fake verifier or network lookup is used.
 Protect the binary and its directories against replacement during execution;
 this wrapper is not an OS isolation boundary.
 
+## Bounded verifier execution
+
+The wrapper now supervises the pinned verifier with `verifier_process.py`.
+Defaults are a 60-second execution deadline, 32 KiB each of stdout and stderr,
+and two simultaneous processes per supervisor. Output is read in bounded chunks
+and stopped at the limit, rather than collected without limit and checked later.
+The default supervisor is shared by receivers in the current Python process.
+Administrators can supply `Limits` at receiver construction; proof input cannot
+select limits, capabilities, the executable, its environment, or trust files.
+The deadline includes startup and output collection; process cleanup has separate
+bounded waits. Trusted local filesystem I/O is still an availability assumption.
+
+On Windows, the verifier starts suspended, is assigned to a kill-on-close Job
+Object, then resumes. Descendants are terminated on timeout, normal parent exit,
+and recipient-process termination. Job setup or assignment failure refuses the
+operation before the suspended verifier can run. On POSIX, a fresh process group
+is killed during cleanup, but a descendant able to create a separate session can
+escape it; killing the recipient itself also bypasses Python cleanup. POSIX
+therefore does not advertise `descendant_containment`. This platform difference
+is exposed by `capabilities()`, and `required_capabilities` can make an unsupported
+profile refuse at construction. Neither path claims CPU-time, address-space,
+filesystem or network isolation. A resource budget is not permission to run an
+untrusted verifier. If cleanup cannot be completed, the supervisor stops accepting
+new work until the administrator replaces it.
+
+The verifier receives copied bounded public inputs, an explicit argument array,
+and a minimal environment without path lookup or preload/module overrides. The
+exact result contract rejects partial JSON, duplicate keys, unexpected fields,
+inconsistent exit status and non-Boolean success flags. The historical outcome
+also distinguishes `invalid-proof`, `invalid-authorization`, `invalid-statement`,
+`invalid-input`, and `execution-error`. An execution/configuration error has
+`proof_valid: null`, not a false claim that the proof was cryptographically
+invalid. A request encountering it records `historical-verifier-error` and cannot
+create an acceptance or spend the challenge. As with other durable refusals, a
+retry with the same idempotency key returns that refusal; use a new key after the
+fault has been resolved, subject to the unchanged authorization rules.
+
+Run the harmless native process/parser boundary tests from this directory:
+
+```text
+python -m unittest -v test_verifier_process
+```
+
+Those tests intentionally use local fixture processes and synthetic verdicts for
+failure injection; they are not cryptographic proof validation. Run the separate
+`test_recipient.py` command below with a fresh real gnark demo to validate the
+complete proof path. Keep the optional research profile and its setup assumptions
+distinct from inference proving or a production custody guarantee.
+
 ## Clock and ordered decisions
 
 No ordinary wall clock is silently trusted. The recipient must provision a
@@ -105,6 +154,16 @@ both overlapping withdrawal/acceptance orders, restart replay after expiry and
 withdrawal, and termination of a process during an uncommitted write. A committed
 receipt is recovered; the killed writer's partial acceptance and receipt vanish.
 No GPU, VM, model execution or protected hardware was used.
+
+The bounded-execution change was revalidated locally on native Windows/Python
+3.12 on 2026-12-05. Two fresh real Groth16 proofs were generated with the same
+pinned executable and all 33 recipient cases passed through the new supervisor,
+including a new altered-holder-signature refusal distinct from an invalid proof.
+All 20 native process-boundary tests passed, exercising separate stdout/stderr floods,
+deadline and admission refusal, child cleanup, recipient-process crash before
+acceptance, strict result parsing, and explicit unsupported-capability refusal.
+Linux/POSIX execution has not been revalidated for this change; it remains a
+required release check rather than a result inferred from the Windows run.
 
 Crash tests concern process termination and SQLite transactional recovery on the
 local filesystem. They do not simulate physical disk failure, faulty storage,

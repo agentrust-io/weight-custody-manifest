@@ -12,9 +12,10 @@ import json
 from pathlib import Path
 import re
 import sqlite3
-import subprocess
 import tempfile
 from typing import Callable
+
+from verifier_process import DEFAULT_SUPERVISOR, Limits, Supervisor, VerifierExecutionError
 
 MAX_DOCUMENT = 32768
 TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,191}\Z")
@@ -42,6 +43,60 @@ def token(value):
     return value
 
 
+def execution_error(status):
+    return dict(proof_valid=None, authorization_signatures_valid=None,
+                statement_binding_valid=None, status=status,
+                verification_outcome="execution-error",
+                current_authorization="unestablished", model_execution="unestablished")
+
+
+def decode_verdict(result):
+    """Accept only the pinned engine's bounded, typed output contract."""
+    def unique(pairs):
+        value = {}
+        for key, item in pairs:
+            if key in value:
+                raise ValueError("duplicate verdict member")
+            value[key] = item
+        return value
+
+    def constant(_):
+        raise ValueError("invalid JSON constant")
+
+    try:
+        verdict = json.loads(result.stdout, object_pairs_hook=unique, parse_constant=constant)
+        fields = {"proof_valid", "authorization_signatures_valid", "statement_binding_valid",
+                  "status", "current_authorization", "model_execution"}
+        flags = ("proof_valid", "authorization_signatures_valid", "statement_binding_valid")
+        if (not isinstance(verdict, dict) or set(verdict) != fields
+                or any(type(verdict[key]) is not bool for key in flags)
+                or not isinstance(verdict["status"], str)
+                or verdict["current_authorization"] != "unestablished"
+                or verdict["model_execution"] != "unestablished"):
+            raise ValueError("invalid verifier contract")
+        status = verdict["status"]
+        # Expected flag tuples follow the pinned gnark verifier's staged checks.
+        expected = {
+            "verified-historical-custody-proof": ((True, True, True), {0}, "verified"),
+            "proof-invalid": ((False, True, True), {1}, "invalid-proof"),
+            "malformed-proof": ((False, True, True), {1}, "invalid-input"),
+            "authorization-invalid": ((False, False, True), {1}, "invalid-authorization"),
+            "statement-mismatch": ((False, False, False), {1}, "invalid-statement"),
+            "malformed-bundle": ((False, False, False), {1}, "invalid-input"),
+            "malformed-input": ((False, False, False), {2}, "invalid-input"),
+            "invalid-trust-configuration": ((False, False, False), {1, 2}, "execution-error"),
+            "verification-error": ((False, False, False), {1}, "execution-error"),
+        }
+        values, exits, outcome = expected[status]
+        if tuple(verdict[k] for k in flags) != values or result.returncode not in exits:
+            raise ValueError("inconsistent verifier verdict")
+        if outcome == "execution-error":
+            return execution_error(status)
+        return dict(verdict, verification_outcome=outcome)
+    except (ValueError, KeyError, RecursionError, TypeError):
+        return execution_error("verifier-output-malformed")
+
+
 @dataclass(frozen=True)
 class TimeBounds:
     """Recipient's trusted inclusive bounds on this transaction's commit time.
@@ -57,13 +112,16 @@ class TimeBounds:
 
 class Receiver:
     def __init__(self, database, binary, binary_sha256, expected, trust, vk,
-                 clock: Callable[[], TimeBounds | None] | None = None):
+                 clock: Callable[[], TimeBounds | None] | None = None,
+                 execution_limits: Limits | None = None):
         self.database = Path(database)
         self.binary = Path(binary).resolve(strict=True)
         self.binary_sha256 = binary_sha256
         self.inputs = {"expected": bounded(expected), "trust": bounded(trust), "vk": bounded(vk)}
         self.statement = json.loads(self.inputs["expected"])
         self.clock = clock
+        # Limits are recipient administration; never read them from the proof.
+        self.verifier = DEFAULT_SUPERVISOR if execution_limits is None else Supervisor(execution_limits)
         # Constructor inputs must arrive through recipient administration.
         self.identity = digest(encode(dict({k: digest(v) for k, v in self.inputs.items()},
                                            binary_sha256=binary_sha256)))
@@ -162,33 +220,36 @@ class Receiver:
 
     def verify_historical(self, bundle):
         """Always execute the pinned real verifier; never accept a Boolean claim."""
+        if not isinstance(bundle, (bytes, bytearray)) or not 0 < len(bundle) <= MAX_DOCUMENT:
+            return {"proof_valid": False, "status": "bundle-bound", "verification_outcome": "invalid-input"}
         raw = bytes(bundle)
-        if not 0 < len(raw) <= MAX_DOCUMENT:
-            return {"proof_valid": False, "status": "bundle-bound"}
-        self._pin_binary()
-        with tempfile.TemporaryDirectory(prefix="wcm-recipient-") as temporary:
-            directory = Path(temporary)
-            for name, data in dict(self.inputs, bundle=raw).items():
-                (directory / name).write_bytes(data)
-            command = [str(self.binary), "verify"]
-            for flag in ("bundle", "expected", "trust", "vk"):
-                command.extend(("--" + flag, str(directory / flag)))
-            result = subprocess.run(command, capture_output=True, timeout=60, check=False)
-            if len(result.stdout) > MAX_DOCUMENT:
-                raise ValueError("verifier output exceeds fixed bound")
-            verdict = json.loads(result.stdout)
-            required = (verdict.get("proof_valid") is True
-                        and verdict.get("authorization_signatures_valid") is True
-                        and verdict.get("statement_binding_valid") is True
-                        and verdict.get("status") == "verified-historical-custody-proof")
-            if (result.returncode == 0) != required:
-                raise ValueError("inconsistent verifier verdict")
-            return verdict
+        try:
+            self._pin_binary()
+        except (ValueError, OSError):
+            return execution_error("verifier-identity-mismatch")
+        try:
+            with tempfile.TemporaryDirectory(prefix="wcm-recipient-") as temporary:
+                directory = Path(temporary)
+                for name, data in dict(self.inputs, bundle=raw).items():
+                    (directory / name).write_bytes(data)
+                command = [str(self.binary), "verify"]
+                for flag in ("bundle", "expected", "trust", "vk"):
+                    command.extend(("--" + flag, str(directory / flag)))
+                return decode_verdict(self.verifier.run(command, cwd=str(directory)))
+        except VerifierExecutionError as exc:
+            return execution_error(exc.code)
+        except OSError:
+            return execution_error("verifier-input-io-error")
 
     def submit(self, *, bundle, payload, idempotency_key):
         token(idempotency_key)
         if not isinstance(payload, bytes) or len(payload) > 1024 * 1024:
             raise ValueError("payload exceeds fixed bound")
+        if not isinstance(bundle, (bytes, bytearray)) or not 0 < len(bundle) <= MAX_DOCUMENT:
+            raise ValueError("bundle exceeds fixed bound")
+        # Detach caller-owned mutable storage once so the fingerprint and the
+        # verifier consume exactly the same proof bytes.
+        bundle = bytes(bundle)
         fingerprint = digest(encode({"bundle": digest(bundle), "payload": digest(payload)}))
         historical = self.verify_historical(bundle)
         with self._transaction() as db:
@@ -205,7 +266,9 @@ class Receiver:
             grant_raw = self._get(db, "grant")
             bounds = self.clock() if self.clock is not None else None
             reason = "accepted"
-            if historical.get("proof_valid") is not True:
+            if historical.get("verification_outcome") == "execution-error":
+                reason = "historical-verifier-error"
+            elif historical.get("proof_valid") is not True:
                 reason = "historical-proof-invalid"
             elif digest(payload) != self.statement["request_digest"]:
                 reason = "request-digest-mismatch"
