@@ -1,0 +1,51 @@
+name: Hybrid manifest signature interoperability
+
+on:
+  pull_request:
+    paths: &signature_paths
+      - .github/workflows/hybrid-manifest-interop.yml
+      - conformance/interop/manifest-hybrid/**
+      - python/tests/test_hybrid_manifest_interop.py
+      - python/src/wcm/_canonicalize.py
+      - python/src/wcm/_signing.py
+      - python/src/wcm/_types.py
+      - python/src/wcm/_verify.py
+      - python/src/wcm/models.py
+  push:
+    branches: [main]
+    paths: *signature_paths
+
+permissions:
+  contents: read
+
+jobs:
+  native-signatures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: conformance/interop/manifest-hybrid
+    env:
+      GOTOOLCHAIN: local
+      GOPROXY: 'off'
+      GOSUMDB: 'off'
+      GOWORK: 'off'
+      GOTELEMETRY: 'off'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Go 1.27.4
+        run: |
+          archive="$RUNNER_TEMP/go1.27.4.linux-amd64.tar.gz"
+          curl --fail --location --proto '=https' --tlsv1.2 \
+            https://go.dev/dl/go1.27.4.linux-amd64.tar.gz --output "$archive"
+          printf '%s  %s\n' 7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840 "$archive" | sha256sum --check -
+          mkdir "$RUNNER_TEMP/wcm-go"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/wcm-go"
+          echo "$RUNNER_TEMP/wcm-go/go/bin" >> "$GITHUB_PATH"
+      - name: Verify both roles and signature components
+        run: |
+          test "$(go env GOVERSION)" = go1.27.4
+          go test -count=1 -v ./...
+          go vet ./...
