@@ -6,6 +6,8 @@ uses semantic-ish versioning while pre-1.0.
 
 ## Unreleased (after 0.34.0)
 
+**Added, optional.** Reconcile WCM, AIBOM and verified OpenSSF model-signing provenance over a bounded private file copy. Refuse signed publisher subsets that differ from the approved inventory. Source revision remains a caller assertion; the result does not bind a later serving worker.
+
 **Hardened.** Bound AIBOM document parsing, structure, traversal and hashing work; refuse detected file substitutions and reparse points. Budgets do not establish an atomic or hostile-filesystem snapshot.
 
 **Fixed.** Refuse malformed external conformance-result identities and duplicate

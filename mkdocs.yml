@@ -138,6 +138,7 @@ nav:
       - Derivative impact: lineage-impact.md
       - AIBOM interoperability: aibom-interoperability.md
       - AIBOM resource limits: aibom-limits.md
+      - Artifact hash bindings: artifact-hash-bindings.md
       - TRACE authorization references: trace-authorization-interop.md
       - OWASP GenAI controls: owasp-genai-2026.md
       - CoSAI AIMM evidence example: cosai-aimm.md
