@@ -6,6 +6,8 @@ uses semantic-ish versioning while pre-1.0.
 
 ## Unreleased (after 0.34.0)
 
+**Added, optional exercise.** Verify prepare, overlap and hybrid-only retirement with real Ed25519 and ML-DSA-65 signatures, role-bound keys and owner-controlled persistent epochs. Signature policy, release transport and historical verification remain separate; no deployed-key rotation or running-worker revocation is performed.
+
 **Fixed.** Refuse malformed external conformance-result identities and duplicate
 IDs before scoring, instead of converting IDs or silently overwriting a row.
 The CLI reports input diagnostics; well-formed empty or incomplete results

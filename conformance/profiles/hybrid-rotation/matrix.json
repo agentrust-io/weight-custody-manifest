@@ -1,0 +1,17 @@
+{
+  "schema": "wcm-hybrid-rotation-exercise/v1",
+  "scope": "Example policy exercise, not a new conformance level or deployed rotation protocol",
+  "cases": [
+    {"id":"prepare-old","phase":"prepare","signers":["old","old"],"accepted":true},
+    {"id":"prepare-new","phase":"prepare","signers":["new","new"],"accepted":false},
+    {"id":"prepare-mixed","phase":"prepare","signers":["old","new"],"accepted":false},
+    {"id":"overlap-old","phase":"overlap","signers":["old","old"],"accepted":true},
+    {"id":"overlap-new","phase":"overlap","signers":["new","new"],"accepted":true},
+    {"id":"overlap-mixed-a","phase":"overlap","signers":["old","new"],"accepted":true},
+    {"id":"overlap-mixed-b","phase":"overlap","signers":["new","old"],"accepted":true},
+    {"id":"retire-old","phase":"retire","signers":["old","old"],"accepted":false},
+    {"id":"retire-new","phase":"retire","signers":["new","new"],"accepted":true},
+    {"id":"retire-mixed-a","phase":"retire","signers":["old","new"],"accepted":false},
+    {"id":"retire-mixed-b","phase":"retire","signers":["new","old"],"accepted":false}
+  ]
+}

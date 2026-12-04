@@ -125,6 +125,7 @@ nav:
       - Protected-runtime evidence: protected-runtime-evidence.md
       - Experimental hybrid key/share sealing: hybrid-key-sealing.md
       - PQ and dual signing CLI: pq-signing-cli.md
+      - Hybrid trust migration exercise: hybrid-trust-migration.md
       - Experimental loaded-model integrity: model-memory-integrity.md
       - Runnable examples: https://github.com/agentrust-io/integrations/tree/main/examples/weight-custody-manifest
   - Adoption and evidence:
