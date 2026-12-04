@@ -14,3 +14,9 @@ papers/zk-audit-disclosure/releases/*.json text eol=lf
 
 # Proposal examples include strict canonical JSON bytes.
 conformance/proposals/zk-custody/*.json text eol=lf
+
+# AIBOM provenance fixtures also carry exact-file SHA-256 pins.
+python/tests/fixtures/aibom/*.json text eol=lf
+
+# Signed binary model fixtures are byte identities even when they contain text.
+python/tests/fixtures/aimm/*.bin -text

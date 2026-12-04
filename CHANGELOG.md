@@ -6,6 +6,8 @@ uses semantic-ish versioning while pre-1.0.
 
 ## Unreleased (after 0.34.0)
 
+**Hardened.** Bound AIBOM document parsing, structure, traversal and hashing work; refuse detected file substitutions and reparse points. Budgets do not establish an atomic or hostile-filesystem snapshot.
+
 **Fixed.** Refuse malformed external conformance-result identities and duplicate
 IDs before scoring, instead of converting IDs or silently overwriting a row.
 The CLI reports input diagnostics; well-formed empty or incomplete results

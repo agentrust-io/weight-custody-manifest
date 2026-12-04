@@ -137,6 +137,7 @@ nav:
       - Offline signed lineage: offline-lineage.md
       - Derivative impact: lineage-impact.md
       - AIBOM interoperability: aibom-interoperability.md
+      - AIBOM resource limits: aibom-limits.md
       - TRACE authorization references: trace-authorization-interop.md
       - OWASP GenAI controls: owasp-genai-2026.md
       - CoSAI AIMM evidence example: cosai-aimm.md
