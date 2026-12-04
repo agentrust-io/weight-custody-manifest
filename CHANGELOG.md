@@ -6,6 +6,8 @@ uses semantic-ish versioning while pre-1.0.
 
 ## Unreleased (after 0.34.0)
 
+**Added, optional.** Inspect the reference broker construction inputs against an explicit required-control profile without opening model keys. Startup shares the public parser; a preflight result is configuration evidence, not hardware attestation or deployed-state verification.
+
 **Fixed.** Refuse malformed external conformance-result identities and duplicate
 IDs before scoring, instead of converting IDs or silently overwriting a row.
 The CLI reports input diagnostics; well-formed empty or incomplete results

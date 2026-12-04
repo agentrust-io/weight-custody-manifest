@@ -114,6 +114,7 @@ nav:
       - Schema and conformance: conformance.md
   - Guides:
       - Reference KBS image: reference-kbs.md
+      - Broker configuration preflight: broker-preflight.md
       - Provisioned receiver service: provisioned-broker-service.md
       - Owner provisioning client: owner-provisioning-client.md
       - Provisioning lifecycle: provisioning-lifecycle.md

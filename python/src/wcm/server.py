@@ -22,8 +22,6 @@ import binascii
 import os
 from typing import Any
 
-from cryptography import x509
-from ._certificates import load_pem_certificate
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ValidationError
 
@@ -38,9 +36,8 @@ from .hybrid_seal import (
     seal_to_hybrid_public_key,
 )
 from .models import WeightCustodyManifest
-from .nvidia import build_gpu_verifier
 from .provisioning_wire import loads_strict
-from ._quote_verify import JsonQuoteParser, QuoteVerifier, TrustStore
+from .broker_config import BrokerConfigSpec, parse_launch_offset, parse_transport_profile, resolve_public_config
 
 
 class ReleaseRequest(BaseModel):
@@ -93,14 +90,10 @@ _LAUNCH_OFFSET_ENV = "WCM_CPU_LAUNCH_MEASUREMENT_OFFSET"
 _TRANSPORT_PROFILE_ENV = "WCM_TRANSPORT_PROFILE"
 
 
-def _transport_profile_from_env() -> str:
+def _transport_profile_from_env(configured: str | None = None) -> str:
     """Choose the release transport once, from trusted startup configuration."""
-    profile = os.environ.get(_TRANSPORT_PROFILE_ENV, "x25519")
-    if profile not in ("x25519", HYBRID_TRANSPORT_PROFILE):
-        raise ValueError(
-            f"{_TRANSPORT_PROFILE_ENV} must be 'x25519' or "
-            f"'{HYBRID_TRANSPORT_PROFILE}'"
-        )
+    profile = parse_transport_profile(os.environ.get(_TRANSPORT_PROFILE_ENV, "x25519")
+                                      if configured is None else configured)
     if profile == HYBRID_TRANSPORT_PROFILE:
         # An import alone does not establish native provider support. Exercise
         # the existing primitives with throwaway data; never export these keys.
@@ -126,24 +119,7 @@ def _launch_measurement_offset_from_env() -> int:
     Required whenever ``WCM_CPU_TRUST_ROOT_FILE`` is set. Decimal or ``0x`` hex;
     0x90 for an AMD SEV-SNP attestation report.
     """
-    raw = os.environ.get(_LAUNCH_OFFSET_ENV)
-    if raw is None or not raw.strip():
-        raise ValueError(
-            f"WCM_CPU_TRUST_ROOT_FILE is set but {_LAUNCH_OFFSET_ENV} is not: the "
-            "server must read the serving-image measurement from the signed "
-            "report. Set it to the byte offset of the launch measurement in the "
-            "report body (0x90 for an AMD SEV-SNP report)."
-        )
-    try:
-        offset = int(raw.strip(), 0)
-    except ValueError:
-        raise ValueError(
-            f"{_LAUNCH_OFFSET_ENV} must be a non-negative integer (decimal or 0x hex), "
-            f"got {raw!r}"
-        ) from None
-    if offset < 0:
-        raise ValueError(f"{_LAUNCH_OFFSET_ENV} must be non-negative, got {raw!r}")
-    return offset
+    return parse_launch_offset(os.environ.get(_LAUNCH_OFFSET_ENV))
 
 
 def _load_json_strict(path: str) -> Any:
@@ -174,9 +150,11 @@ def build_kbs_from_env() -> KeyBrokerService:
     yields none is refused. Setting the root without the offset raises
     ``ValueError`` at startup.
     """
-    transport_profile = _transport_profile_from_env()
+    spec = BrokerConfigSpec.from_environment(os.environ)
+    transport_profile = _transport_profile_from_env(spec.transport_profile)
+    public = resolve_public_config(spec)
     keystore: dict[str, bytes] = {}
-    path = os.environ.get("WCM_KEYSTORE_FILE")
+    path = spec.keystore_path
     if path:
         raw = _load_json_strict(path)
         if not isinstance(raw, dict) or not all(
@@ -190,63 +168,18 @@ def build_kbs_from_env() -> KeyBrokerService:
                 raise ValueError(
                     f"WCM_KEYSTORE_FILE entry for {wh!r} is not valid base64: {exc}"
                 ) from exc
-    cpu_verifier = None
-    root_path = os.environ.get("WCM_CPU_TRUST_ROOT_FILE")
-    if root_path:
-        # The serving-image check compares the manifest with the launch
-        # measurement in the signed report, so the parser must know where that
-        # measurement sits. Without it the only measurement left is the
-        # evidence's structured serving_image_measurement field, which whoever
-        # builds the evidence writes. Refuse to start rather than run that way.
-        launch_offset = _launch_measurement_offset_from_env()
-        with open(root_path, "rb") as fh:
-            root = load_pem_certificate(fh.read())
-        trust = TrustStore()
-        trust.add_root(root)
-        cpu_verifier = QuoteVerifier(
-            JsonQuoteParser(launch_measurement_offset=launch_offset),
-            trust,
-            require_launch_measurement=True,
-        )
-    trusted_manifest_identities: set[str] = set()
-    gpu_verifier = None
-    gpu_root_path = os.environ.get("WCM_GPU_TRUST_ROOT_FILE")
-    if gpu_root_path:
-        with open(gpu_root_path, "rb") as fh:
-            gpu_verifier = build_gpu_verifier(fh.read())
-    manifest_identities_path = os.environ.get("WCM_TRUSTED_MANIFEST_IDENTITIES_FILE")
-    if manifest_identities_path:
-        configured_identities = _load_json_strict(manifest_identities_path)
-        if not isinstance(configured_identities, list) or not all(
-            isinstance(value, str) for value in configured_identities
-        ):
-            raise ValueError(
-                "WCM_TRUSTED_MANIFEST_IDENTITIES_FILE must contain a JSON string array"
-            )
-        trusted_manifest_identities.update(configured_identities)
-    # Optional hardware-instance pinning (GHSA-jr5r-w684-fg5m): a JSON string
-    # array of SEV-SNP CHIP_IDs. Unset leaves the check off; a malformed file
-    # refuses to start rather than run unpinned.
-    allowed_instances = None
-    instances_path = os.environ.get("WCM_ALLOWED_PLATFORM_INSTANCES_FILE")
-    if instances_path:
-        allowed_instances = _load_json_strict(instances_path)
-        if not isinstance(allowed_instances, list):
-            raise ValueError(
-                "WCM_ALLOWED_PLATFORM_INSTANCES_FILE must contain a JSON string array"
-            )
     # A network release surface must not silently downgrade to structural CPU
     # evidence. Without a trusted root it serves health/challenges but refuses
     # every release.
     return KeyBrokerService(
         keystore,
-        cpu_quote_verifier=cpu_verifier,
-        gpu_report_verifier=gpu_verifier,
+        cpu_quote_verifier=public.cpu_verifier(),
+        gpu_report_verifier=public.gpu_verifier,
         require_channel_binding=True,
         require_cpu_quote_verification=True,
         require_gpu_report_verification=True,
-        trusted_manifest_identities=trusted_manifest_identities,
-        allowed_platform_instances=allowed_instances,
+        trusted_manifest_identities=public.identities,
+        allowed_platform_instances=public.instances,
         transport_profile=transport_profile,
     )
 
