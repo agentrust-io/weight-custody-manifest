@@ -232,6 +232,20 @@ def cmd_digest_artifact(args: argparse.Namespace) -> int:
     return 0
 
 
+
+def cmd_verify_lineage(args: argparse.Namespace) -> int:
+    from dataclasses import asdict
+    from .lineage_bundle import LineageBundle, LineageTrust, verify_signed_lineage
+    try:
+        bundle = LineageBundle.model_validate(loads_strict(Path(args.bundle).read_bytes()))
+        trust = LineageTrust.model_validate(loads_strict(Path(args.trust).read_bytes()))
+        result = verify_signed_lineage(bundle, trust, args.leaf)
+    except (ValueError, OSError) as exc:
+        raise _InputFileError(f"invalid lineage evidence or trust policy: {exc}") from exc
+    print(json.dumps(asdict(result), sort_keys=True, indent=2))
+    return 0 if result.ok else 1
+
+
 def cmd_inspect(args: argparse.Namespace) -> int:
     m = _load_manifest(args.manifest)
     if getattr(args, "crypto_inventory", False):
@@ -626,6 +640,12 @@ def build_parser() -> argparse.ArgumentParser:
                           help="Check indexed local shards before hashing")
     p_digest.add_argument("--safetensors-index", help="Explicit relative index path")
     p_digest.set_defaults(func=cmd_digest_artifact)
+
+    p_lineage = sub.add_parser("verify-lineage", help="Verify a local signed ancestry bundle")
+    p_lineage.add_argument("bundle")
+    p_lineage.add_argument("--trust", required=True, help="Independent trust policy JSON")
+    p_lineage.add_argument("--leaf", required=True, help="Leaf weights_hash")
+    p_lineage.set_defaults(func=cmd_verify_lineage)
 
     p_inspect = sub.add_parser("inspect", help="Summarize a manifest's fields and policy")
     p_inspect.add_argument("manifest", help="Path to the manifest JSON")
