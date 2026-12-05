@@ -22,7 +22,7 @@ run today ([the terms, in plain English](https://agentrust-io.com/#plain-terms))
 
 !!! tip "TL;DR"
     The reference SDK ([weight-custody-manifest](https://pypi.org/project/weight-custody-manifest/)
-    0.33.0, Apache-2.0) runs its test cases on an ordinary laptop with no GPU or
+    0.34.0 release preparation, Apache-2.0) runs its test cases on an ordinary laptop with no GPU or
     cloud account, and checks hardware reports captured on real AMD SEV-SNP, Intel
     TDX and NVIDIA H100 machines. Against someone who physically owns the machine,
     WCM gives you a record and a way to hold them to account, not cryptographic
@@ -35,8 +35,9 @@ run today ([the terms, in plain English](https://agentrust-io.com/#plain-terms))
 
     ---
 
-    `wcm conformance` runs every test level on your own computer. One test uses a
-    genuine AMD hardware report; Intel and GPU vendor tests are still to come.
+    `wcm conformance` runs every test level on your own computer. Vendor vectors
+    replay captured AMD SEV-SNP and Intel TDX evidence; GPU signature checks are
+    covered separately by the SDK's H100 fixture.
 
     [Try it](#try-it)
 
@@ -74,6 +75,14 @@ run today ([the terms, in plain English](https://agentrust-io.com/#plain-terms))
 !!! warning "Pre-1.0, design under review"
     This is a design under review, not a production standard. Do not rely on it
     for production.
+
+## SDK 0.34.0 release preparation
+
+The proposed release adds opt-in [hybrid key/share sealing](hybrid-key-sealing.md)
+and [loaded-model integrity checks](model-memory-integrity.md), alongside stricter
+input validation and image trust-store hardening. Review the
+[release summary and upgrade notes](changelog.md#sdk-0340-release-preparation)
+before upgrading. The manifest schema and default X25519 transport are unchanged.
 
 ## The trust direction
 
@@ -133,10 +142,12 @@ JSON file, so any implementation in any language can run it. Run them yourself
 with `wcm conformance`.
 
 This is the reference implementation testing itself, not independent
-certification and not a test on real deployment hardware. One L2 vector checks a
-genuine AMD SEV-SNP hardware report against AMD's published root certificate;
-Intel vendor evidence and GPU signature checks are not yet covered, and the runner
-prints those limits. See [Schema and conformance](conformance.md).
+certification and not a test on real deployment hardware. L2 vendor vectors replay
+captured AMD SEV-SNP and Intel TDX evidence against independently staged vendor
+roots. They do not establish fresh hardware observation, transport-key binding or
+complete platform TCB/revocation appraisal. GPU-side cryptographic verification
+is not vectored; the SDK's H100 fixture covers the NVIDIA device chain separately.
+See [Schema and conformance](conformance.md).
 
 ## Try it
 
@@ -208,6 +219,6 @@ reference key-release service are free to use under Apache-2.0. Vendors may buil
 compatible hosted services and protected-runtime products. Public availability
 does not establish production readiness.
 
-**Status:** pre-1.0 · SDK 0.33.0 · Apache-2.0 · SCITT and CoSAI standards path on
+**Status:** pre-1.0 · SDK 0.34.0 (unreleased) · Apache-2.0 · SCITT and CoSAI standards path on
 the [roadmap](roadmap.md) · AgenTrust is an independent open-source project. No
 company funds, owns or directs it; contributions are voluntary.
