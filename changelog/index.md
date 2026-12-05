@@ -4,9 +4,9 @@ A short history of how the specification and the SDK got to where they are. For 
 
 The canonical changelog is [`CHANGELOG.md`](https://github.com/agentrust-io/weight-custody-manifest/blob/main/CHANGELOG.md).
 
-## SDK 0.34.0 release preparation
+## SDK 0.34.0
 
-This is the proposed release after 0.33.1, pending maintainer review and publication. The SDK version is 0.34.0; the manifest schema remains v1.
+Released on 2026-12-05, after 0.33.1. The manifest schema remains v1.
 
 ### What changes
 
@@ -27,7 +27,7 @@ This is the proposed release after 0.33.1, pending maintainer review and publica
 
 Both new modules are opt-in and experimental. The hybrid envelope is not itself a NIST standard or a FIPS-validated module; it does not establish end-to-end post-quantum protection. The loaded-model check depends on its trusted observer and declared buffer scope. It does not establish continuous integrity, DMA prevention or hardware integrity. This release does not establish full floating-point JCS conformance.
 
-The [release verification procedure](https://github.com/agentrust-io/weight-custody-manifest/blob/main/PUBLIC-RELEASE.md) covers source and archive scanning, generated artifacts, the supported Python matrix, package construction and clean-install conformance. The final publication rehearsal requires the reviewed commit on current `main`; the release tag must match the SDK version. No release is published by this preparation PR.
+The [release verification procedure](https://github.com/agentrust-io/weight-custody-manifest/blob/main/PUBLIC-RELEASE.md) covers source and archive scanning, generated artifacts, the supported Python matrix, package construction and clean-install conformance. The final publication rehearsal requires the reviewed commit on current `main`; the release tag must match the SDK version. 0.34.0 was published to PyPI from tag `v0.34.0`.
 
 ## Earlier milestones
 
