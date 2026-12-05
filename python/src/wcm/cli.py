@@ -246,6 +246,30 @@ def cmd_verify_lineage(args: argparse.Namespace) -> int:
     return 0 if result.ok else 1
 
 
+def cmd_lineage_impact(args: argparse.Namespace) -> int:
+    from dataclasses import asdict
+    from .lineage_bundle import SignerPin
+    from .lineage_impact import lineage_impact
+    try:
+        directory = Path(args.directory)
+        if not directory.is_dir() or directory.is_symlink():
+            raise ValueError("inventory must be a local directory, not a symlink")
+        documents = {}
+        for path in sorted(directory.glob("*.json")):
+            if path.is_symlink():
+                raise ValueError(f"manifest symlink refused: {path.name}")
+            documents[path.name] = loads_strict(path.read_bytes())
+        pins = loads_strict(Path(args.trust).read_bytes())
+        if not isinstance(pins, list):
+            raise ValueError("trust file must be an array of signer pins")
+        result = lineage_impact(documents, affected=args.affected, scope=args.scope,
+                                signers=[SignerPin.model_validate(pin) for pin in pins])
+    except (ValueError, OSError) as exc:
+        raise _InputFileError(f"invalid impact inventory or trust policy: {exc}") from exc
+    print(json.dumps(asdict(result), sort_keys=True, indent=2))
+    return 0 if result.complete else 1
+
+
 def cmd_inspect(args: argparse.Namespace) -> int:
     m = _load_manifest(args.manifest)
     if getattr(args, "crypto_inventory", False):
@@ -646,6 +670,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_lineage.add_argument("--trust", required=True, help="Independent trust policy JSON")
     p_lineage.add_argument("--leaf", required=True, help="Leaf weights_hash")
     p_lineage.set_defaults(func=cmd_verify_lineage)
+
+    p_impact = sub.add_parser("lineage-impact", help="Read-only local descendant impact report")
+    p_impact.add_argument("directory")
+    p_impact.add_argument("--trust", required=True, help="Independent signer-pin array JSON")
+    p_impact.add_argument("--affected", required=True, help="Affected weights_hash")
+    p_impact.add_argument("--scope", required=True, help="Explicit inventory scope label")
+    p_impact.set_defaults(func=cmd_lineage_impact)
 
     p_inspect = sub.add_parser("inspect", help="Summarize a manifest's fields and policy")
     p_inspect.add_argument("manifest", help="Path to the manifest JSON")
