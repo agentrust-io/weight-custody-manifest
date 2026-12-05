@@ -5,10 +5,9 @@ every release in detail, use the full changelog.
 
 The canonical changelog is [`CHANGELOG.md`](https://github.com/agentrust-io/weight-custody-manifest/blob/main/CHANGELOG.md).
 
-## SDK 0.34.0 release preparation
+## SDK 0.34.0
 
-This is the proposed release after 0.33.1, pending maintainer review and
-publication. The SDK version is 0.34.0; the manifest schema remains v1.
+Released on 2026-12-05, after 0.33.1. The manifest schema remains v1.
 
 ### What changes
 
@@ -65,7 +64,7 @@ The [release verification procedure](https://github.com/agentrust-io/weight-cust
 covers source and archive scanning, generated artifacts, the supported Python
 matrix, package construction and clean-install conformance. The final publication
 rehearsal requires the reviewed commit on current `main`; the release tag must
-match the SDK version. No release is published by this preparation PR.
+match the SDK version. 0.34.0 was published to PyPI from tag `v0.34.0`.
 
 ## Earlier milestones
 
