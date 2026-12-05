@@ -1,0 +1,100 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "aibom-generator",
+      "version": "test",
+      "bom-ref": "aibom-generator",
+      "properties": [
+        {
+          "name": "genai:aibom:fixture",
+          "value": "true"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "genai:aibom:source",
+        "value": "deterministic-test"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "machine-learning-model",
+      "name": "current-contract-model",
+      "version": "12345678",
+      "bom-ref": "pkg:huggingface/acme/current-contract-model@12345678",
+      "purl": "pkg:huggingface/acme/current-contract-model@12345678",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://huggingface.co/acme/current-contract-model"
+        }
+      ],
+      "modelCard": {
+        "modelParameters": {
+          "task": "text-classification",
+          "modelArchitecture": "transformer",
+          "inputs": [
+            {
+              "format": "string"
+            }
+          ],
+          "outputs": [
+            {
+              "format": "string"
+            }
+          ],
+          "datasets": [
+            {
+              "type": "dataset",
+              "name": "contract-fixture-dataset"
+            }
+          ]
+        },
+        "considerations": {
+          "ethicalConsiderations": [
+            {
+              "name": "May reflect training-data bias."
+            }
+          ]
+        },
+        "properties": [
+          {
+            "name": "genai:aibom:model-card",
+            "value": "present"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "genai:aibom:model-id",
+          "value": "acme/current-contract-model"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "metadata",
+      "dependsOn": [
+        "pkg:huggingface/acme/current-contract-model@12345678"
+      ]
+    },
+    {
+      "ref": "pkg:huggingface/acme/current-contract-model@12345678",
+      "dependsOn": []
+    }
+  ],
+  "properties": [
+    {
+      "name": "genai:aibom:contract-version",
+      "value": "current"
+    }
+  ]
+}
