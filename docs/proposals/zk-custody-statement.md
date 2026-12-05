@@ -5,6 +5,12 @@ production acceptance path is implemented by this proposal.** It does not change
 WCM v1, mandatory L1-L4 conformance, the SDK, broker release rules or runtime
 records. The examples are public synthetic placeholders.
 
+A separate [experimental implementation](https://github.com/agentrust-io/weight-custody-manifest/tree/main/papers/zk-custody-membership)
+now instantiates a restricted relation using gnark, BLS12-381 Groth16 and MiMC.
+It uses a separately versioned field encoding and four-leaf approved set; it
+does not accept these proposal fixtures as proofs or implement live permission.
+The original proposal fixtures remain encoding/disclosure tests.
+
 ## The claim and the gap
 
 A future recipient could ask: "Does the release committed for this exact request

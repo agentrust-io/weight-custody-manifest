@@ -62,6 +62,13 @@ witness requirement and explicit disclosure/recipient trust boundaries. Frozen
 encoding examples and refusal tests do not implement proof verification,
 authorization or model execution.
 
+**Research.** Add opt-in, CPU-only ZK custody membership proofs using pinned
+gnark/Groth16 on BLS12-381. A real verifier checks the shared release witness,
+recipient-selected context, independently pinned program/key, and two distinct
+holder signatures. Bounded parsers and adversarial cases refuse invalid inputs.
+Historical proof verification does not establish current permission, inference
+execution or post-quantum security; SDK and broker behavior are unchanged.
+
 ## 0.34.0 - 2026-12-05
 
 Changes since 0.33.1. The manifest schema remains v1. Both new capabilities

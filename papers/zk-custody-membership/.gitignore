@@ -1,0 +1,7 @@
+# Generated proofs, keys and private witnesses stay outside version control.
+*.bin
+*.exe
+*.test
+witness-*.json
+/demo/
+/setup/
