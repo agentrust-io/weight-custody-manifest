@@ -30,6 +30,13 @@ from pydantic import BaseModel, ValidationError
 from . import __version__
 from .attestation import CompositeEvidence
 from .kbs import KeyBrokerService
+from ._seal import SealError
+from .hybrid_seal import (
+    HYBRID_TRANSPORT_PROFILE,
+    generate_hybrid_transport_keypair,
+    open_hybrid_sealed,
+    seal_to_hybrid_public_key,
+)
 from .models import WeightCustodyManifest
 from .nvidia import build_gpu_verifier
 from .provisioning_wire import loads_strict
@@ -83,6 +90,34 @@ def create_app(kbs: KeyBrokerService) -> FastAPI:
 
 
 _LAUNCH_OFFSET_ENV = "WCM_CPU_LAUNCH_MEASUREMENT_OFFSET"
+_TRANSPORT_PROFILE_ENV = "WCM_TRANSPORT_PROFILE"
+
+
+def _transport_profile_from_env() -> str:
+    """Choose the release transport once, from trusted startup configuration."""
+    profile = os.environ.get(_TRANSPORT_PROFILE_ENV, "x25519")
+    if profile not in ("x25519", HYBRID_TRANSPORT_PROFILE):
+        raise ValueError(
+            f"{_TRANSPORT_PROFILE_ENV} must be 'x25519' or "
+            f"'{HYBRID_TRANSPORT_PROFILE}'"
+        )
+    if profile == HYBRID_TRANSPORT_PROFILE:
+        # An import alone does not establish native provider support. Exercise
+        # the existing primitives with throwaway data; never export these keys.
+        # This is a capability probe, not a FIPS self-test or certification.
+        try:
+            private, public = generate_hybrid_transport_keypair()
+            sealed = seal_to_hybrid_public_key(public, b"")
+            if open_hybrid_sealed(sealed, private) != b"":
+                raise SealError("hybrid capability probe did not round-trip")
+        except SealError as exc:
+            raise ValueError(
+                f"{_TRANSPORT_PROFILE_ENV} selects hybrid transport but the "
+                "native cryptography backend cannot complete it; install a "
+                "supported ML-KEM-768/X25519/SHA3-256/AES-256-GCM backend. "
+                "No classical fallback is allowed."
+            ) from exc
+    return profile
 
 
 def _launch_measurement_offset_from_env() -> int:
@@ -124,6 +159,11 @@ def build_kbs_from_env() -> KeyBrokerService:
     release always denies with ``key_available`` false). Keys are supplied at
     runtime (mounted secret / KMS), never baked into the image.
 
+    ``WCM_TRANSPORT_PROFILE`` selects ``x25519`` (default) or the explicit
+    experimental hybrid profile. Selection is fixed at construction, not
+    negotiated by a request. Invalid or unavailable hybrid configuration
+    raises ``ValueError`` at startup, without classical fallback.
+
     ``WCM_ALLOWED_PLATFORM_INSTANCES_FILE``, optional, is a JSON array of
     SEV-SNP CHIP_IDs (128 hex characters each). When set, release also requires
     the verified report's CHIP_ID to be listed.
@@ -134,6 +174,7 @@ def build_kbs_from_env() -> KeyBrokerService:
     yields none is refused. Setting the root without the offset raises
     ``ValueError`` at startup.
     """
+    transport_profile = _transport_profile_from_env()
     keystore: dict[str, bytes] = {}
     path = os.environ.get("WCM_KEYSTORE_FILE")
     if path:
@@ -206,6 +247,7 @@ def build_kbs_from_env() -> KeyBrokerService:
         require_gpu_report_verification=True,
         trusted_manifest_identities=trusted_manifest_identities,
         allowed_platform_instances=allowed_instances,
+        transport_profile=transport_profile,
     )
 
 

@@ -47,6 +47,11 @@ inputs and algorithm mismatches; explicit PQ requests never fall back. Legacy
 Ed25519 commands remain supported. Key generation now refuses existing paths
 and creates POSIX private files with owner-only permissions.
 
+**Added.** Trusted startup selection of the existing hybrid release transport
+for the reference HTTP broker via `WCM_TRANSPORT_PROFILE`. Unset preserves
+X25519; unknown profiles and unavailable hybrid operations refuse startup.
+Requests cannot negotiate a downgrade, and existing quote/manifest checks remain.
+
 ## 0.34.0 - 2026-12-05
 
 Changes since 0.33.1. The manifest schema remains v1. Both new capabilities

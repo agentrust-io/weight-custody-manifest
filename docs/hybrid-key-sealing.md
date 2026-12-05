@@ -147,6 +147,41 @@ ML-KEM coefficient checks occur before encapsulation. A changed ML-KEM
 ciphertext may yield an implicit-rejection secret; the GCM tag check then
 refuses it. No unauthenticated plaintext is returned.
 
+## Reference HTTP broker configuration
+
+For the mounted-key reference server (`wcm.server:app_from_env`), select the
+existing hybrid transport with trusted process-start configuration:
+
+```sh
+export WCM_TRANSPORT_PROFILE=mlkem768-x25519-sha3-256-aes256gcm-v1
+```
+
+Leaving this variable unset preserves `x25519`. An explicit empty value, an
+unknown profile, or unavailable native hybrid operations refuses startup. The
+factory performs a throwaway round trip through the existing hybrid API to
+check backend availability; this is not cryptographic-module certification.
+Changing the environment after construction does not change a running broker.
+A request cannot select a weaker transport or negotiate a fallback.
+
+The [reference KBS trust configuration](reference-kbs.md) still applies:
+`WCM_CPU_TRUST_ROOT_FILE`, its required launch-measurement offset, and exact
+approved manifest identities must be independently configured. Without a CPU
+trust root, health and challenges remain available but releases are refused.
+The complete versioned runtime descriptor must be bound into the signed quote;
+a classical key or substituted component is refused in hybrid mode. GPU
+verification remains separately required whenever GPU evidence is present.
+
+The reference HTTP surface exposes `/challenge` and `/release`, not a renewal
+endpoint. The environment-built broker retains the same checks when a separate
+SDK caller invokes its existing `renewal=True` path. No new network renewal
+protocol is introduced here.
+
+This selects broker-to-runtime transport only. It does not protect provisioning
+keys from the broker's administrator, enable a second provisioning hop, or
+make the reference HTTP service a production-qualified deployment. Local tests
+use signed reports under a synthetic certificate root and in-process HTTP
+requests; they are not hardware or network-deployment validation.
+
 ## What this does not enforce
 
 The raw sealer does not authenticate the sender, enforce authorization or

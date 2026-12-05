@@ -17,6 +17,13 @@ and check it is running. `wcm.server.create_app(kbs)` is a FastAPI surface (`POS
 `POST /release`, `GET /health`) with the same semantics as the library
 `KeyBrokerService`. Install with `pip install ".[server]"`.
 
+Release transport defaults to X25519. An operator can select the experimental
+hybrid profile at startup with
+`WCM_TRANSPORT_PROFILE=mlkem768-x25519-sha3-256-aes256gcm-v1`.
+See [hybrid broker configuration](hybrid-key-sealing.md#reference-http-broker-configuration)
+for backend checks and the unchanged quote, manifest and provisioning boundaries.
+The request cannot negotiate the configured profile.
+
 ## Image
 
 This example trusts the host administrator with the mounted keys, trust roots,
