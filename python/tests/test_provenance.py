@@ -9,6 +9,8 @@ when it is installed (it is in the dev extra).
 from __future__ import annotations
 
 import copy
+import runpy
+from pathlib import Path
 
 import pytest
 
@@ -127,7 +129,6 @@ def _manifest_with_provenance(example_dict, signed_digest):
     m, _ = _sign(doc)
     return m
 
-
 @requires_ms
 def test_verify_provenance_round_trip(example_dict, tmp_path):
     from wcm import model_signing_digest
@@ -139,7 +140,6 @@ def test_verify_provenance_round_trip(example_dict, tmp_path):
     result = verify_provenance(m, str(model), str(sig), public_key=str(pub))
     assert result.verified, result.reason
 
-
 @requires_ms
 def test_verify_provenance_rejects_wrong_digest(example_dict, tmp_path):
     model, sig, pub = _sign_model(tmp_path)
@@ -148,7 +148,6 @@ def test_verify_provenance_rejects_wrong_digest(example_dict, tmp_path):
     result = verify_provenance(m, str(model), str(sig), public_key=str(pub))
     assert not result.verified
     assert "signed_digest mismatch" in (result.reason or "")
-
 
 @requires_ms
 def test_verify_provenance_rejects_tampered_model(example_dict, tmp_path):
@@ -163,7 +162,6 @@ def test_verify_provenance_rejects_tampered_model(example_dict, tmp_path):
     assert not result.verified
     assert "did not verify" in (result.reason or "")
 
-
 @requires_ms
 def test_verify_provenance_requires_the_reference(example_dict, tmp_path):
     model, sig, pub = _sign_model(tmp_path)
@@ -171,3 +169,48 @@ def test_verify_provenance_requires_the_reference(example_dict, tmp_path):
     result = verify_provenance(m, str(model), str(sig), public_key=str(pub))
     assert not result.verified
     assert "no provenance" in (result.reason or "")
+
+
+@requires_ms
+def test_valid_publisher_signature_for_another_release_is_insufficient(example_dict, tmp_path):
+    from wcm import model_signing_digest
+
+    model, sig, pub = _sign_model(tmp_path, content=(Path(__file__).parent / "fixtures/owasp-controls/release-a.txt").read_bytes())
+    approved = _manifest_with_provenance(example_dict, model_signing_digest(model))
+
+    model.write_bytes((Path(__file__).parent / "fixtures/owasp-controls/release-b.txt").read_bytes())
+    model_signing.signing.Config().use_elliptic_key_signer(
+        private_key=str(tmp_path / "key.pem")
+    ).sign(str(model), str(sig))
+    result = verify_provenance(approved, model, sig, public_key=pub)
+    # Signature checking succeeded; the independently recorded digest differs.
+    assert not result.verified
+    assert "signed_digest mismatch" in (result.reason or "")
+
+@requires_ms
+def test_authenticated_threshold_still_fails_a_behavioral_check(example_dict, tmp_path):
+    from wcm import model_signing_digest
+
+    # Toy business rule: classify a value as high at 50 or above.
+    model, sig, pub = _sign_model(tmp_path, content=(Path(__file__).parent / "fixtures/owasp-controls/threshold.txt").read_bytes())
+    approved = _manifest_with_provenance(example_dict, model_signing_digest(model))
+    result = verify_provenance(approved, model, sig, public_key=pub)
+    assert result.verified, result.reason
+
+    threshold = int(model.read_text(encoding="ascii"))
+    sample = 45
+    expected_high = sample >= 50
+    predicted_high = sample >= threshold
+    assert predicted_high != expected_high
+
+@requires_ms
+def test_integrity_report_does_not_assess_training_or_safety(example_dict, tmp_path):
+    from wcm import model_signing_digest
+
+    model, sig, pub = _sign_model(tmp_path, content=(Path(__file__).parent / "fixtures/owasp-controls/threshold.txt").read_bytes())
+    approved = _manifest_with_provenance(example_dict, model_signing_digest(model))
+    report_fn = runpy.run_path(str(Path(__file__).parents[1] / "examples/owasp_controls.py"))["integrity_report"]
+    report = report_fn(approved, model, sig, pub)
+    model.write_bytes(b"changed")
+    assert report_fn(approved, model, sig, pub)["artifact_integrity"] == "failed"
+    assert report == {"artifact_integrity": "verified", "behavioral_safety": "unevaluated", "training_data": "unevaluated"}

@@ -1,0 +1,1 @@
+Original synthetic ASCII examples generated for WCM; Apache-2.0. No model, dataset, customer record or third-party sample copied. Test-only ephemeral publisher keys and signatures are generated offline. Files are byte-exact: no trailing newline.

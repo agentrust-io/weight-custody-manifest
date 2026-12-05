@@ -1,0 +1,46 @@
+{
+  "edition": 2026,
+  "controls": [
+    {
+      "risk": "LLM04:2026",
+      "source": "https://genai.owasp.org/llm2026/llm042026-supply-chain/",
+      "scope": "Publisher signature and resource-inventory binding for the approved model release.",
+      "outside_scope": [
+        "publisher trust establishment",
+        "workload attestation"
+      ],
+      "evidence": [
+        "python/tests/test_provenance.py::test_verify_provenance_round_trip",
+        "python/tests/test_provenance.py::test_valid_publisher_signature_for_another_release_is_insufficient",
+        "python/tests/test_provenance.py::test_verify_provenance_rejects_tampered_model"
+      ],
+      "evidence_class": "offline replay",
+      "expected": "pinned release passes; substitution or changed bytes fails",
+      "fixtures": [
+        "python/tests/fixtures/owasp-controls/release-a.txt",
+        "python/tests/fixtures/owasp-controls/release-b.txt"
+      ]
+    },
+    {
+      "risk": "LLM05:2026",
+      "source": "https://genai.owasp.org/llm2026/llm052026-data-and-model-poisoning/",
+      "scope": "Content integrity at consumption; this example demonstrates the boundary with a separate behavioral check.",
+      "outside_scope": [
+        "poisoning detection",
+        "training-data quality",
+        "model behavioral safety"
+      ],
+      "evidence": [
+        "python/tests/test_provenance.py::test_authenticated_threshold_still_fails_a_behavioral_check",
+        "python/tests/test_provenance.py::test_integrity_report_does_not_assess_training_or_safety"
+      ],
+      "evidence_class": "offline replay",
+      "expected": "integrity verified; training data and behavioral safety unevaluated",
+      "fixtures": [
+        "python/tests/fixtures/owasp-controls/threshold.txt"
+      ]
+    }
+  ],
+  "source_checked": "2026-12-04",
+  "edition_url": "https://genai.owasp.org/top-10-for-llm-applications-2026/"
+}
