@@ -6,7 +6,10 @@ from pathlib import Path
 import pytest
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = next((parent for parent in Path(__file__).resolve().parents
+             if (parent / "docs/assets/owasp-genai-2026.json").is_file()), None)
+if ROOT is None:
+    pytest.skip("OWASP documentation index is a repository-only asset", allow_module_level=True)
 RISK_SLUGS = {
     "LLM04:2026": "llm042026-supply-chain",
     "LLM05:2026": "llm052026-data-and-model-poisoning",

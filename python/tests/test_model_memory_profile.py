@@ -10,7 +10,10 @@ from wcm._canonicalize import canonicalize
 from wcm._challenge import ChallengeStore
 from wcm.model_memory import ModelMemoryBaseline, ModelMemoryObservation, ModelMemoryVerifier
 
-PROFILE = Path(__file__).resolve().parents[2] / "conformance/profiles/model-memory-observation"
+PROFILE = next((parent / "conformance/profiles/model-memory-observation"
+                for parent in Path(__file__).resolve().parents
+                if (parent / "conformance/profiles/model-memory-observation").is_dir()), None)
+assert PROFILE is not None, "portable model-memory corpus must ship in the sdist"
 INDEX = json.loads((PROFILE / "index.json").read_text())
 
 

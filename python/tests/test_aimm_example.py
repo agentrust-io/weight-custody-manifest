@@ -6,9 +6,9 @@ import runpy
 import shutil
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
-MODULE = runpy.run_path(str(ROOT / "python/examples/aimm_example.py"))
-FIXTURE = ROOT / "python/tests/fixtures/aimm"
+PYTHON_ROOT = Path(__file__).resolve().parents[1]
+MODULE = runpy.run_path(str(PYTHON_ROOT / "examples/aimm_example.py"))
+FIXTURE = Path(__file__).resolve().parent / "fixtures/aimm"
 
 
 def replay(path=FIXTURE, **kwargs):

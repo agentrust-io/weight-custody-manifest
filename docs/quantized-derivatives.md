@@ -29,3 +29,11 @@ option, record, signer, asset and approval substitutions.
 
 This is a signed conversion claim. It does not establish that a conversion
 actually ran, behavioral equivalence, rights, safety or hardware execution.
+
+## Local input boundary
+
+Verification assumes stable local artifacts and evidence files during the call.
+The artifact recipe excludes `.cache`, `.git`, `.gitattributes` and `.huggingface`
+bookkeeping entries; a match covers the recipe inventory, not every filesystem
+entry. This helper does not create an atomic snapshot or protect against a hostile
+local administrator replacing files during verification.

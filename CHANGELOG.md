@@ -69,6 +69,29 @@ holder signatures. Bounded parsers and adversarial cases refuse invalid inputs.
 Historical proof verification does not establish current permission, inference
 execution or post-quantum security; SDK and broker behavior are unchanged.
 
+**Added, optional adoption tools.** Export redacted per-operation cryptographic
+inventory and versioned conformance reports with exact corpus identities; keep
+wall-clock vendor replay status outside scored results. Benchmark actual broker
+release and signed keyless renewal with disposable synthetic evidence. An
+independent Go reader exercises the portable L4 lineage contract.
+
+**Added, artifact evidence.** Optional safetensors completeness preflight, explicit
+importer acceptance, signed conversion records, offline signed lineage and
+read-only descendant impact reports. Reconcile a supplied CycloneDX file inventory
+against approved local bytes; absent file-level evidence remains incomplete.
+No publisher identity or current nonrevocation is inferred from missing evidence.
+
+**Added, assurance examples.** Replayable OWASP GenAI, CoSAI AIMM and NIST SSDF
+PS.1.3 examples retain their scope boundaries. Portable declared-memory and TRACE
+reference fixtures include independent readers. They are not certification,
+continuous integrity, full TRACE validation or proof of model behavior.
+
+**Research.** Add optional recipient-side durable acceptance after real custody
+proof verification, with withdrawal, epoch, replay, time-bound and process-crash
+cases. Add pinned FlashProve comparison groundwork and an actual public negative
+toy check; positive native model-proof verification remains pending. Optional
+research CI is separate from the default SDK; no model serving is enabled.
+
 ## 0.34.0 - 2026-12-05
 
 Changes since 0.33.1. The manifest schema remains v1. Both new capabilities

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 
 import pytest
@@ -49,7 +50,14 @@ def test_affected_root_fingerprint_and_both_trust_store_forms(tmp_path: Path) ->
     bundle.write_text(SAFE_PEM)
     for name in ca.REMOVED_ROOTS:
         link = cert_dir / (Path(name).stem + ".pem")
-        link.symlink_to(anchors_dir / name)
+        try:
+            link.symlink_to(anchors_dir / name)
+        except OSError as exc:
+            # Windows reports missing symlink privilege as WinError 1314.
+            # Do not suppress other errors or weaken the Linux trust-store test.
+            if os.name == "nt" and getattr(exc, "winerror", None) == 1314:
+                pytest.skip("Windows symlink privilege unavailable (WinError 1314)")
+            raise
         with pytest.raises(RuntimeError, match="remains trusted through"):
             ca.check_store(config, anchors_dir, cert_dir, check_ssl=False)
         link.unlink()

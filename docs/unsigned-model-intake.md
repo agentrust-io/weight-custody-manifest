@@ -29,3 +29,11 @@ outcomes separately. Tampered model bytes cannot carry an approval forward.
 This attests local admission, not original authorship, safety, lawful rights,
 numerical behavior or runtime execution. Trust starts at the local intake.
 The signature files and receipt should be outside the model inventory.
+
+## Local input boundary
+
+Verification assumes stable local artifacts and evidence files during the call.
+The artifact recipe excludes `.cache`, `.git`, `.gitattributes` and `.huggingface`
+bookkeeping entries; a match covers the recipe inventory, not every filesystem
+entry. This helper does not create an atomic snapshot or protect against a hostile
+local administrator replacing files during verification.

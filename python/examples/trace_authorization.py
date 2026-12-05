@@ -12,8 +12,11 @@ from wcm._signing import _b64url_decode
 from wcm.renewal import RenewalDecision, REQUIRED_RENEWAL_CHECKS
 from wcm.runtime_records import RuntimeRecord
 
-ROOT = Path(__file__).resolve().parents[2]
-DEFAULT = ROOT / "conformance/interop/trace-authorization"
+DEFAULT = next((parent / "conformance/interop/trace-authorization"
+                for parent in Path(__file__).resolve().parents
+                if (parent / "conformance/interop/trace-authorization").is_dir()), None)
+if DEFAULT is None:
+    raise FileNotFoundError("authorization corpus is required in the checkout or sdist")
 
 
 def instant(value):

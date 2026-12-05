@@ -1,0 +1,72 @@
+name: optional-proof-research
+
+on:
+  pull_request:
+    paths:
+      - "papers/zk-custody-membership/**"
+      - "papers/flashprove-interoperability/**"
+      - "conformance/proposals/zk-custody/**"
+      - ".github/workflows/optional-proof-research.yml"
+  push:
+    branches: [main]
+    paths:
+      - "papers/zk-custody-membership/**"
+      - "papers/flashprove-interoperability/**"
+      - "conformance/proposals/zk-custody/**"
+      - ".github/workflows/optional-proof-research.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  custody-and-recipient:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GOTOOLCHAIN: local
+      GOMAXPROCS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install hash-pinned Go compiler
+        shell: bash
+        run: |
+          curl --fail --location --proto '=https' --tlsv1.2 https://go.dev/dl/go1.27.4.linux-amd64.tar.gz --output "$RUNNER_TEMP/go.tar.gz"
+          printf '%s  %s\n' 7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840 "$RUNNER_TEMP/go.tar.gz" | sha256sum --check -
+          mkdir "$RUNNER_TEMP/wcm-go"
+          tar -xzf "$RUNNER_TEMP/go.tar.gz" -C "$RUNNER_TEMP/wcm-go"
+          echo "$RUNNER_TEMP/wcm-go/go/bin" >> "$GITHUB_PATH"
+      - name: Build and test the real optional proof engine
+        working-directory: papers/zk-custody-membership
+        run: |
+          go mod download
+          go mod verify
+          go vet ./...
+          go test -count=1 ./...
+          go build -trimpath -o "$RUNNER_TEMP/wcm-zk" .
+      - name: Fresh proof verification and durable recipient cases
+        working-directory: papers/zk-custody-membership
+        shell: bash
+        run: |
+          python smoke.py --binary "$RUNNER_TEMP/wcm-zk" --out "$RUNNER_TEMP/proof-smoke"
+          "$RUNNER_TEMP/wcm-zk" demo --out "$RUNNER_TEMP/recipient-demo"
+          PIN="sha256:$(sha256sum "$RUNNER_TEMP/wcm-zk" | cut -d ' ' -f1)"
+          python recipient-acceptance/test_recipient.py --binary "$RUNNER_TEMP/wcm-zk" --binary-sha256 "$PIN" --public "$RUNNER_TEMP/recipient-demo/public" --out "$RUNNER_TEMP/recipient-results"
+      # Deliberately no artifact upload: demo directories contain private witnesses
+      # and single-party setup data. Public exports need an explicit allowlist.
+
+  provider-comparison-policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check optional provider policy and bounded parsers
+        working-directory: papers/flashprove-interoperability
+        run: python -m unittest discover -s . -p test_research.py -v
+      # These policy tests are not a successful model-proof measurement.
+      # Native positive cp_verify integration remains a separate explicit gate.

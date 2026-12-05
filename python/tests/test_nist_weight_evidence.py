@@ -11,10 +11,13 @@ from wcm import Ed25519Signer, VerificationContext, WeightCustodyManifest, gener
 from wcm.model_memory import BufferMemoryReader, ModelMemoryBaseline, ModelMemoryGuard, ModelMemoryError, measure_model_buffers
 from wcm.renewal import manifest_identity
 
-ROOT=Path(__file__).resolve().parents[2]
-FIXTURE=ROOT/"python/tests/fixtures/nist-weight-evidence"
-CHECK=runpy.run_path(str(ROOT/"python/examples/nist_weight_evidence.py"))["validate_index"]
-INDEX=json.loads((ROOT/"docs/assets/nist-ssdf-model-weights.json").read_text())
+PYTHON_ROOT=Path(__file__).resolve().parents[1]
+FIXTURE=Path(__file__).resolve().parent/"fixtures/nist-weight-evidence"
+CHECK=runpy.run_path(str(PYTHON_ROOT/"examples/nist_weight_evidence.py"))["validate_index"]
+INDEX_PATH=next((parent/"docs/assets/nist-ssdf-model-weights.json"
+                 for parent in Path(__file__).resolve().parents
+                 if (parent/"docs/assets/nist-ssdf-model-weights.json").is_file()), None)
+INDEX=json.loads(INDEX_PATH.read_text()) if INDEX_PATH else None
 
 
 def digest(data):return "sha256:"+hashlib.sha256(data).hexdigest()
@@ -72,13 +75,17 @@ def test_declared_buffer_sample_does_not_cover_configuration():
     guard.check_before_operation(readers)
     assert [x.name for x in baseline.buffers]==["toy.weight"]
     # Configuration and undeclared buffers have not been measured.
-    assert all(row["complete_weights_and_configuration_verified"] is False for row in INDEX["rows"])
+    assert "configuration" not in {entry.name for entry in baseline.buffers}
+    if INDEX is not None:
+        assert all(row["complete_weights_and_configuration_verified"] is False for row in INDEX["rows"])
     data[0]^=1
     with pytest.raises(ModelMemoryError):guard.check_before_operation(readers)
     assert stopped==[True]
 
 
 def test_index_and_distinct_scenario_limits():
+    if INDEX is None:
+        pytest.skip("NIST documentation index is a repository-only asset")
     assert CHECK(INDEX)
     public=[r for r in INDEX["rows"] if r["scenario"]=="public"]
     proprietary=[r for r in INDEX["rows"] if r["scenario"]=="proprietary"]
@@ -89,6 +96,8 @@ def test_index_and_distinct_scenario_limits():
 
 @pytest.mark.parametrize("damage",["missing-path","missing-scope","duplicate","missing-test","overclaim"])
 def test_index_refuses_broken_evidence(damage):
+    if INDEX is None:
+        pytest.skip("NIST documentation index is a repository-only asset")
     index=copy.deepcopy(INDEX)
     if damage=="missing-path":index["rows"][1]["evidence"][0]["node"]="python/tests/missing.py::test_absent"
     elif damage=="missing-test":index["rows"][1]["evidence"][0]["node"]="python/tests/test_nist_weight_evidence.py::test_absent"

@@ -35,3 +35,11 @@ Its source/fixture digests, extraction notes and Apache-2.0 notice are in
 `python/tests/fixtures/aibom/SOURCE.md`. The two-file positive fixture is original
 synthetic data. Tests disable socket access and producer subprocesses; the
 checker does not fetch references, import model code or run a producer.
+
+## Local input boundary
+
+Verification assumes stable local artifacts and evidence files during the call.
+The artifact recipe excludes `.cache`, `.git`, `.gitattributes` and `.huggingface`
+bookkeeping entries; a match covers the recipe inventory, not every filesystem
+entry. This helper does not create an atomic snapshot or protect against a hostile
+local administrator replacing files during verification.

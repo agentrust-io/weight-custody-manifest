@@ -127,6 +127,21 @@ nav:
       - PQ and dual signing CLI: pq-signing-cli.md
       - Experimental loaded-model integrity: model-memory-integrity.md
       - Runnable examples: https://github.com/agentrust-io/integrations/tree/main/examples/weight-custody-manifest
+  - Adoption and evidence:
+      - Conformance JSON reports: conformance-report.md
+      - Cryptographic inventory: crypto-inventory.md
+      - Broker benchmark: broker-benchmark.md
+      - Snapshot preflight: snapshot-preflight.md
+      - Importer and publisher trust: unsigned-model-intake.md
+      - Quantized conversion records: quantized-derivatives.md
+      - Offline signed lineage: offline-lineage.md
+      - Derivative impact: lineage-impact.md
+      - AIBOM interoperability: aibom-interoperability.md
+      - TRACE authorization references: trace-authorization-interop.md
+      - OWASP GenAI controls: owasp-genai-2026.md
+      - CoSAI AIMM evidence example: cosai-aimm.md
+      - NIST SSDF evidence: nist-ssdf-model-weights.md
+      - Optional proof validation: validation/flashprove-interoperability-groundwork.md
   - Proposals:
       - ZK custody statement (review only): proposals/zk-custody-statement.md
   - Project:

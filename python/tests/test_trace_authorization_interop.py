@@ -6,9 +6,12 @@ import subprocess
 import pytest
 from wcm._canonicalize import canonicalize
 
-ROOT=Path(__file__).resolve().parents[2]
-PROFILE=ROOT/"conformance/interop/trace-authorization"
-REPLAY=runpy.run_path(str(ROOT/"python/examples/trace_authorization.py"))["replay"]
+PYTHON_ROOT=Path(__file__).resolve().parents[1]
+PROFILE=next((parent/"conformance/interop/trace-authorization"
+              for parent in Path(__file__).resolve().parents
+              if (parent/"conformance/interop/trace-authorization").is_dir()), None)
+assert PROFILE is not None, "authorization corpus must ship in the sdist"
+REPLAY=runpy.run_path(str(PYTHON_ROOT/"examples/trace_authorization.py"))["replay"]
 CASES=json.loads((PROFILE/"matrix.json").read_text())["cases"]
 
 
