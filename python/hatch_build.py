@@ -31,6 +31,7 @@ from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 _ARTIFACTS = {
     "schema/wcm-manifest-v1.schema.json": "wcm/_schema/wcm-manifest-v1.schema.json",
     "schema/wcm-vendor-vector-v1.schema.json": "wcm/_schema/wcm-vendor-vector-v1.schema.json",
+    "schema/wcm-conformance-report-v1.schema.json": "wcm/_schema/wcm-conformance-report-v1.schema.json",
     "conformance/vectors": "wcm/_conformance/vectors",
     # Native interoperability test programs remain source-only; ship the corpus.
     "conformance/interop/hybrid-seal-v1.json": "wcm/_conformance/interop/hybrid-seal-v1.json",

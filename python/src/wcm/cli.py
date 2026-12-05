@@ -564,6 +564,10 @@ def cmd_conformance(args: argparse.Namespace) -> int:
         vectors_dir,
     )
 
+    if args.json and (args.list_codes or args.list_vectors):
+        print("error: --json requires a scored run, not --list-*", file=sys.stderr)
+        return 1
+
     if args.list_codes:
         for code, description in CODES.items():
             print(f"{code}  {description}")
@@ -584,6 +588,14 @@ def cmd_conformance(args: argparse.Namespace) -> int:
     else:
         report = run_reference(level=args.level)
         subject = "reference implementation (this SDK)"
+
+    if args.json:
+        from .conformance_report import report_document
+        label = subject if isinstance(subject, str) else "external implementation"
+        print(json.dumps(report_document(report, implementation=label,
+                         external=bool(args.results), selected_level=args.level),
+                         sort_keys=True, indent=2))
+        return 0 if report.ok else 1
 
     print(f"vectors   : {vectors_dir()}")
     print(f"subject   : {subject}")
@@ -741,6 +753,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_conf.add_argument(
         "--list-codes", action="store_true", help="List the WCM-* error codes and exit"
     )
+    p_conf.add_argument("--json", action="store_true",
+                        help="Emit the versioned conformance report as JSON")
     p_conf.set_defaults(func=cmd_conformance)
 
     return parser

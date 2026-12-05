@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wcm.agentrust-io.com/schema/wcm-conformance-report-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "implementation",
+    "source",
+    "selected_level",
+    "corpus",
+    "ok",
+    "total",
+    "passed",
+    "levels",
+    "live_capture_evaluation",
+    "coverage",
+    "limits"
+  ],
+  "properties": {
+    "format": {
+      "const": "wcm/conformance-report/v1"
+    },
+    "implementation": {
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "reference-self-test",
+        "external-results"
+      ]
+    },
+    "selected_level": {
+      "enum": [
+        null,
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ]
+    },
+    "corpus": {
+      "type": "object",
+      "required": [
+        "recipe",
+        "sha256",
+        "files"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "recipe": {
+          "const": "wcm/conformance-corpus-sha256/v1"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "passed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "levels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "level",
+          "vectored",
+          "ok",
+          "total",
+          "passed",
+          "outcomes"
+        ],
+        "properties": {
+          "level": {
+            "enum": [
+              "L1",
+              "L2",
+              "L3",
+              "L4"
+            ]
+          },
+          "vectored": {
+            "type": "boolean"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "passed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "vector_id",
+                "level",
+                "kind",
+                "expected",
+                "expected_code",
+                "actual",
+                "actual_code",
+                "passed",
+                "reason"
+              ],
+              "properties": {
+                "vector_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "level": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "expected": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "expected_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "actual": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "actual_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "passed": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "live_capture_evaluation": {
+      "type": "object",
+      "required": [
+        "affects_score",
+        "outcomes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "affects_score": {
+          "const": false
+        },
+        "outcomes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "vector_id",
+              "verified",
+              "reason"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "vector_id": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "notes",
+        "declared_only_levels",
+        "not_yet_vectored_codes",
+        "unscoreable"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "declared_only_levels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "not_yet_vectored_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unscoreable": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "limits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
