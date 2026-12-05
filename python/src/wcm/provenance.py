@@ -101,3 +101,100 @@ def verify_provenance(
             f"signed_digest mismatch: manifest records {expected}, model files hash to {actual}",
         )
     return ProvenanceResult(True)
+
+
+@dataclass(frozen=True)
+class IntakeTrust:
+    """An independently authorized identity and its local OMS public-key file."""
+    identity: str
+    public_key: _PathLike
+
+
+@dataclass(frozen=True)
+class IntakeEvidence:
+    """Paths to a signed importer receipt; these are evidence, never trust pins."""
+    receipt: _PathLike
+    signature: _PathLike
+
+
+@dataclass(frozen=True)
+class IntakeResult:
+    accepted: bool
+    artifact_matches: bool
+    importer_acceptance: str
+    publisher_proof: str
+    importer_identity: Optional[str]
+    publisher_identity: Optional[str]
+    reasons: tuple[str, ...] = ()
+
+
+def verify_intake(
+    manifest: WeightCustodyManifest,
+    model_path: _PathLike,
+    *,
+    importer: Optional[IntakeEvidence] = None,
+    importer_trust: Optional[IntakeTrust] = None,
+    publisher_signature: Optional[_PathLike] = None,
+    publisher_trust: Optional[IntakeTrust] = None,
+    allow_local_intake: bool = False,
+) -> IntakeResult:
+    """Verify optional local admission without substituting it for publisher proof.
+
+    The caller must authenticate/approve ``manifest`` independently. The artifact
+    must match its weights_hash using wcm-artifact-digest/v1. Importer receipts
+    are versioned external JSON documents signed by OpenSSF model-signing. The
+    default requires publisher evidence, as does verify_provenance unchanged.
+    """
+    from pathlib import Path
+    from .artifact_digest import RECIPE_ID, artifact_digest
+    from .provisioning_wire import loads_strict
+
+    reasons: list[str] = []
+    try:
+        matches = str(artifact_digest(Path(model_path))) == str(manifest.weights_hash)
+    except (ValueError, OSError) as exc:
+        matches = False
+        reasons.append(str(exc))
+    if not matches:
+        reasons.append("local artifact does not match approved weights_hash")
+    importer_status, publisher_status = "absent", "absent"
+    importer_id: Optional[str] = None
+    publisher_id: Optional[str] = None
+    if importer is not None:
+        importer_status = "failed"
+        try:
+            if importer_trust is None or not importer_trust.identity.strip():
+                raise ValueError("independent importer identity/key pin required")
+            ms = _require_model_signing()
+            ms.verifying.Config().use_elliptic_key_verifier(
+                public_key=os.fspath(importer_trust.public_key)
+            ).verify(os.fspath(importer.receipt), os.fspath(importer.signature))
+            receipt = loads_strict(Path(importer.receipt).read_bytes())
+            expected = {
+                "profile": "wcm-local-intake/v1", "issuer_role": "importer",
+                "issuer": importer_trust.identity, "recipe": RECIPE_ID,
+                "weights_hash": str(manifest.weights_hash),
+            }
+            if receipt != expected:
+                raise ValueError("receipt fields do not match importer, profile or approved artifact")
+            importer_status, importer_id = "verified", importer_trust.identity
+        except Exception as exc:
+            reasons.append(f"importer receipt failed: {exc}")
+    if publisher_signature is not None:
+        publisher_status = "failed"
+        if publisher_trust is None or not publisher_trust.identity.strip():
+            reasons.append("independent publisher identity/key pin required")
+        else:
+            result = verify_provenance(manifest, model_path, publisher_signature,
+                                       public_key=publisher_trust.public_key)
+            if result.verified:
+                publisher_status, publisher_id = "verified", publisher_trust.identity
+            else:
+                reasons.append(result.reason or "publisher proof failed")
+    # Supplied invalid evidence is never silently ignored by a more lenient policy.
+    accepted = matches and "failed" not in (importer_status, publisher_status) and (
+        publisher_status == "verified" or
+        (allow_local_intake and importer_status == "verified")
+    )
+    return IntakeResult(accepted, matches, importer_status, publisher_status,
+                        importer_id, publisher_id, tuple(reasons))
