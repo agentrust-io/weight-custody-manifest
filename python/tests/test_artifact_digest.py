@@ -8,8 +8,10 @@ that covers the wrong bytes while looking well-formed.
 from __future__ import annotations
 
 import hashlib
+import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -21,6 +23,7 @@ from wcm import (
     artifact_files,
 )
 from wcm.artifact_digest import EXCLUDED_NAMES
+from wcm.conformance import vectors_dir
 
 
 def write(directory: Path, files: dict[str, bytes]) -> Path:
@@ -33,6 +36,46 @@ def write(directory: Path, files: dict[str, bytes]) -> Path:
 
 
 MODEL = {"model.safetensors": b"weights", "config.json": b"{}"}
+
+
+VECTORS = json.loads(
+    (vectors_dir().parent / "profiles/artifact-digest-v1/vectors.json").read_text(encoding="utf-8")
+)
+
+
+@pytest.mark.parametrize("case", VECTORS["cases"], ids=lambda case: case["id"])
+def test_portable_artifact_digest_vector(tmp_path: Path, case: dict[str, Any]) -> None:
+    assert VECTORS["recipe"] == ARTIFACT_DIGEST_RECIPE
+    files = {entry["path"]: bytes.fromhex(entry["content_hex"]) for entry in case["files"]}
+    artifact = write(tmp_path / "model", files)
+    if "error" in case["expect"]:
+        assert case["expect"]["error"] == "empty-inventory"
+        with pytest.raises(ArtifactDigestError, match="contains no files"):
+            artifact_digest(artifact)
+    else:
+        assert artifact_digest(artifact) == case["expect"]["digest"]
+
+
+@pytest.mark.parametrize("case", VECTORS["cases"], ids=lambda case: case["id"])
+def test_portable_vector_matches_independent_recipe(case: dict[str, Any]) -> None:
+    """Check the wire recipe directly without using SDK inventory/hash helpers."""
+    excluded = {".cache", ".git", ".gitattributes", ".huggingface"}
+    entries = sorted(
+        (entry["path"], bytes.fromhex(entry["content_hex"]))
+        for entry in case["files"]
+        if not excluded.intersection(entry["path"].split("/"))
+    )
+    if not entries:
+        assert case["expect"] == {"error": "empty-inventory"}
+        return
+    preimage = b"".join(
+        len(name.encode("utf-8")).to_bytes(8, "big")
+        + name.encode("utf-8")
+        + len(data).to_bytes(8, "big")
+        + data
+        for name, data in entries
+    )
+    assert case["expect"] == {"digest": "sha256:" + hashlib.sha256(preimage).hexdigest()}
 
 
 def test_recipe_is_named_so_a_mismatch_is_attributable() -> None:

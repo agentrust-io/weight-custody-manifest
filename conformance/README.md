@@ -10,6 +10,10 @@ gets scored.
 
 ## Coverage, stated up front
 
+The [artifact digest fixtures](profiles/artifact-digest-v1/README.md) are an
+optional interoperability profile for implementations using the SDK's directory
+digest recipe. They are separate from the four scored protocol levels below.
+
 <!-- BEGIN GENERATED WCM CONFORMANCE INVENTORY -->
 
 | Level | Title | Vectors | Vector kinds |

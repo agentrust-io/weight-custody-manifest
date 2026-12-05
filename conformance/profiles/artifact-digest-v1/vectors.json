@@ -1,0 +1,145 @@
+{
+  "recipe": "wcm-artifact-digest/v1",
+  "cases": [
+    {
+      "id": "binary-shards",
+      "files": [
+        {
+          "path": "weights/shard-2.bin",
+          "content_hex": "ffff00"
+        },
+        {
+          "path": "tokenizer.json",
+          "content_hex": "7b7d"
+        },
+        {
+          "path": "weights/shard-1.bin",
+          "content_hex": "010002"
+        }
+      ],
+      "expect": {
+        "digest": "sha256:00fc377a535a283aa838309ef3821518cb8e0e6361d1165f13e3cd96aff51c49"
+      }
+    },
+    {
+      "id": "same-bytes-in-another-order",
+      "files": [
+        {
+          "path": "weights/shard-1.bin",
+          "content_hex": "010002"
+        },
+        {
+          "path": "tokenizer.json",
+          "content_hex": "7b7d"
+        },
+        {
+          "path": "weights/shard-2.bin",
+          "content_hex": "ffff00"
+        }
+      ],
+      "expect": {
+        "digest": "sha256:00fc377a535a283aa838309ef3821518cb8e0e6361d1165f13e3cd96aff51c49"
+      }
+    },
+    {
+      "id": "changed-tokenizer",
+      "files": [
+        {
+          "path": "weights/shard-2.bin",
+          "content_hex": "ffff00"
+        },
+        {
+          "path": "tokenizer.json",
+          "content_hex": "7b207d"
+        },
+        {
+          "path": "weights/shard-1.bin",
+          "content_hex": "010002"
+        }
+      ],
+      "expect": {
+        "digest": "sha256:cd3e67d42ccea81880abe502e492958bc02d6765f2877e3cc710b1a72b030806"
+      }
+    },
+    {
+      "id": "renamed-shard",
+      "files": [
+        {
+          "path": "weights/shard-3.bin",
+          "content_hex": "ffff00"
+        },
+        {
+          "path": "tokenizer.json",
+          "content_hex": "7b7d"
+        },
+        {
+          "path": "weights/shard-1.bin",
+          "content_hex": "010002"
+        }
+      ],
+      "expect": {
+        "digest": "sha256:06dcf19583b52d732ec84398e1d50aff589eac8cb7e3fd1b1f7a2907b08b9393"
+      }
+    },
+    {
+      "id": "cache-is-excluded",
+      "files": [
+        {
+          "path": "weights/shard-2.bin",
+          "content_hex": "ffff00"
+        },
+        {
+          "path": "tokenizer.json",
+          "content_hex": "7b7d"
+        },
+        {
+          "path": "weights/shard-1.bin",
+          "content_hex": "010002"
+        },
+        {
+          "path": ".cache/download",
+          "content_hex": "aa"
+        },
+        {
+          "path": "nested/.huggingface/info",
+          "content_hex": "ff"
+        }
+      ],
+      "expect": {
+        "digest": "sha256:00fc377a535a283aa838309ef3821518cb8e0e6361d1165f13e3cd96aff51c49"
+      }
+    },
+    {
+      "id": "utf8-path-empty-file",
+      "files": [
+        {
+          "path": "assets/\u00e9.txt",
+          "content_hex": ""
+        },
+        {
+          "path": "weights.bin",
+          "content_hex": "ff00"
+        }
+      ],
+      "expect": {
+        "digest": "sha256:572f599d6c08bc7e514cc719abe600d62f0c5d4a59e15f59498c5274156e9dfe"
+      }
+    },
+    {
+      "id": "all-files-excluded",
+      "files": [
+        {
+          "path": ".git/HEAD",
+          "content_hex": "00"
+        },
+        {
+          "path": ".cache/info",
+          "content_hex": "ff"
+        }
+      ],
+      "expect": {
+        "error": "empty-inventory"
+      }
+    }
+  ]
+}

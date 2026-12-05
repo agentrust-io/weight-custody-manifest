@@ -22,6 +22,11 @@ including truncated encodings and altered key-establishment data. The corpus
 ships with the SDK and is checked against a separate primitive-level receiver.
 It adds no protocol changes, hardware evidence, or mandatory conformance tier.
 
+**Added.** Portable synthetic known-answer fixtures for the optional
+`wcm-artifact-digest/v1` recipe, including binary shards, tokenizer changes,
+renamed paths, metadata exclusions and an empty inventory refusal. The fixtures
+ship in the SDK distributions and do not change mandatory L1-L4 conformance.
+
 ## 0.34.0 - 2026-12-05
 
 Changes since 0.33.1. The manifest schema remains v1. Both new capabilities
