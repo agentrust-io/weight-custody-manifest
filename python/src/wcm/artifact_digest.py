@@ -123,6 +123,8 @@ def artifact_digest(
     *,
     include: Optional[Sequence[str]] = None,
     follow_symlinks: bool = False,
+    preflight_safetensors: bool = False,
+    safetensors_index: Optional[str] = None,
 ) -> HashValue:
     """Digest a file or a complete model directory. See the module docstring.
 
@@ -135,6 +137,11 @@ def artifact_digest(
     Returns a ``HashValue``, so the result drops straight into ``weights_hash``
     or a serving-image measurement without restringing.
     """
+    if safetensors_index is not None and not preflight_safetensors:
+        raise ArtifactDigestError("safetensors_index requires preflight_safetensors=True")
+    if preflight_safetensors:
+        from .snapshot_preflight import preflight_safetensors as check_snapshot
+        check_snapshot(path, index=safetensors_index, follow_symlinks=follow_symlinks)
     root = path if path.is_dir() else path.parent
     files = artifact_files(path, follow_symlinks=follow_symlinks)
 

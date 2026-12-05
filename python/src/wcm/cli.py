@@ -216,7 +216,13 @@ def cmd_verify(args: argparse.Namespace) -> int:
 
 def cmd_digest_artifact(args: argparse.Namespace) -> int:
     try:
-        digest = artifact_digest(Path(args.path))
+        if args.preflight_safetensors or args.safetensors_index:
+            digest = artifact_digest(
+                Path(args.path), preflight_safetensors=args.preflight_safetensors,
+                safetensors_index=args.safetensors_index,
+            )
+        else:
+            digest = artifact_digest(Path(args.path))
     except (ArtifactDigestError, OSError) as exc:
         raise _input_file_error(args.path, exc) from exc
     if args.json:
@@ -616,6 +622,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_digest = sub.add_parser("digest-artifact", help="Hash a local model file or directory")
     p_digest.add_argument("path", help="Path to a local model file or unpacked snapshot")
     p_digest.add_argument("--json", action="store_true", help="Print the recipe and digest as JSON")
+    p_digest.add_argument("--preflight-safetensors", action="store_true",
+                          help="Check indexed local shards before hashing")
+    p_digest.add_argument("--safetensors-index", help="Explicit relative index path")
     p_digest.set_defaults(func=cmd_digest_artifact)
 
     p_inspect = sub.add_parser("inspect", help="Summarize a manifest's fields and policy")
