@@ -1,7 +1,7 @@
-"""Ed25519 signing and verification for the WCM reference SDK.
+"""Manifest signing and verification for the WCM reference SDK.
 
-Standard profile: Ed25519 (RFC 8032). A post-quantum profile (ML-DSA-65) is
-on the roadmap and intentionally out of scope for the Layer 1 preview.
+Profiles: Ed25519 (RFC 8032), ML-DSA-65 (FIPS 204), and their dual signature.
+The default remains Ed25519; PQ use requires native backend support.
 
 A Weight Custody Manifest is signed JOINTLY: the builder and the custodian
 each contribute a signature over the same pre-image (SPEC.md section 3.1).

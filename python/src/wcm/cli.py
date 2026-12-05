@@ -1,9 +1,10 @@
 """Command-line interface for the WCM reference SDK.
 
 Verbs:
-  wcm keygen [--out PREFIX]                Generate an Ed25519 key pair.
+  wcm keygen [--algorithm ALG] [--out PREFIX] Generate a manifest signing key pair.
   wcm sign   MANIFEST --role R --signer S --key-file PRIV   Append a signature.
-  wcm verify MANIFEST --key-file PUB [--key-file PUB ...]   Verify joint sigs.
+  wcm verify MANIFEST --key-file PUB [--key-file PUB ...]   Legacy Ed25519 trust.
+  wcm verify MANIFEST --trust-key ROLE SIGNER PUB [...]    Typed, role-bound trust.
   wcm inspect MANIFEST                     Summarize a manifest's fields/policy.
   wcm digest-artifact PATH [--json]         Compute the local artifact recipe digest.
   wcm gate MANIFEST [--platform P] [--serving-image H] [--gpu-measurement RIM]
@@ -18,8 +19,10 @@ Verbs:
 Keys are read from files, never passed on the command line: a private key on
 argv leaks into process listings and shell history, and a base64url key can
 begin with '-', which an argument parser would mistake for an option. ``keygen
---out PREFIX`` writes ``PREFIX`` (private, base64url) and ``PREFIX.pub``
-(public); those files feed ``--key-file`` directly.
+--out PREFIX`` creates ``PREFIX`` (private) and ``PREFIX.pub`` (public).
+Default Ed25519 files remain raw base64url. PQ/dual files use typed JSON;
+verification requires explicit per-role ``--trust-key`` inputs. Existing output
+files are refused rather than overwritten.
 
 Manifests are read and written as JSON. ``sign`` appends a signature block to
 the ``signatures`` array and writes the result to --out (or stdout).
@@ -36,6 +39,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from cryptography import x509
+from cryptography.exceptions import UnsupportedAlgorithm
 from ._certificates import load_pem_certificate, load_pem_certificates
 from cryptography.hazmat.primitives import serialization
 
@@ -47,11 +51,13 @@ from ._quote_verify import (
     verify_cert_chain,
 )
 from ._seal import generate_transport_keypair
-from ._signing import Ed25519Signer, ed25519_from_private_b64url, generate_ed25519
+from ._cli_keys import (
+    ALGORITHMS, add_public_key, generate_key_documents, signer_from_text, write_key_files,
+)
 from ._verify import VerificationContext, verify_manifest
 from .artifact_digest import RECIPE_ID, ArtifactDigestError, artifact_digest
 from .kbs import KeyBrokerService
-from .models import MemoryFingerprintChallenge, ServingImageStatus, WeightCustodyManifest
+from .models import MemoryFingerprintChallenge, ServingImageStatus, SignatureRole, WeightCustodyManifest
 from .nvidia import build_gpu_verifier
 from .providers import SoftwareProvider
 from .provisioning_wire import loads_strict
@@ -94,8 +100,11 @@ def _load_manifest(path: str) -> WeightCustodyManifest:
 def _read_key(path: str) -> str:
     try:
         with open(path, "r", encoding="utf-8") as fh:
-            return fh.read().strip()
-    except OSError as exc:
+            text = fh.read(32769)
+            if len(text) > 32768:
+                raise ValueError("key file exceeds 32768 characters")
+            return text.strip()
+    except (OSError, ValueError) as exc:
         raise _input_file_error(path, exc) from exc
 
 
@@ -127,30 +136,21 @@ def _load_root_pem(path: str) -> x509.Certificate:
 
 
 def cmd_keygen(args: argparse.Namespace) -> int:
-    kp = generate_ed25519()
-    if args.out:
-        priv_path = args.out
-        pub_path = args.out + ".pub"
-        with open(priv_path, "w", encoding="utf-8") as fh:
-            fh.write(kp.private_b64url() + "\n")
-        with open(pub_path, "w", encoding="utf-8") as fh:
-            fh.write(kp.public_b64url() + "\n")
-        print(
-            f"key_id={kp.key_id}\nprivate: {priv_path}\npublic:  {pub_path}",
-            file=sys.stderr,
-        )
-    else:
-        out = {
-            "key_id": kp.key_id,
-            "public_key_b64url": kp.public_b64url(),
-            "private_key_b64url": kp.private_b64url(),
-        }
-        print(json.dumps(out, indent=2))
-        print(
-            "\nKeep private_key_b64url secret. For scripting, prefer "
-            "'wcm keygen --out PREFIX' to write key files.",
-            file=sys.stderr,
-        )
+    try:
+        private, public, result = generate_key_documents(args.algorithm)
+        if args.out:
+            write_key_files(args.out, private, public)
+            print(f"key_id={result['key_id']}\nprivate: {args.out}\npublic:  {args.out}.pub",
+                  file=sys.stderr)
+        else:
+            print(json.dumps(result, indent=2))
+            print("\nKeep private key material secret. Prefer 'wcm keygen --out PREFIX'.",
+                  file=sys.stderr)
+    except (RuntimeError, UnsupportedAlgorithm) as exc:
+        raise _InputFileError("signing algorithm unavailable; use a cryptography build "
+                              "with native ML-DSA support") from exc
+    except (OSError, ValueError) as exc:
+        raise _input_file_error(args.out or "keygen", exc) from exc
     return 0
 
 
@@ -158,10 +158,14 @@ def cmd_sign(args: argparse.Namespace) -> int:
     # The first signer writes an omitted revocation_authority with its current
     # spelling; later signers see it explicit, so every signature covers it.
     manifest = _load_manifest(args.manifest).with_current_values()
-    kp = ed25519_from_private_b64url(_read_key(args.key_file))
-    block = Ed25519Signer(kp).sign(
-        manifest.unsigned_dict(), role=args.role, signer=args.signer
-    )
+    try:
+        signing_key = signer_from_text(_read_key(args.key_file), args.algorithm)
+        block = signing_key.sign(manifest.unsigned_dict(), role=args.role, signer=args.signer)
+    except (RuntimeError, UnsupportedAlgorithm) as exc:
+        raise _InputFileError("signing algorithm unavailable; native ML-DSA support required") from exc
+    except (TypeError, ValueError) as exc:
+        # Do not include backend/parser errors that might contain secret input.
+        raise _InputFileError(f"{args.key_file}: invalid private signing key or algorithm mismatch") from exc
 
     doc = manifest.model_dump(mode="json", exclude_none=True)
     doc.setdefault("signatures", [])
@@ -171,7 +175,7 @@ def cmd_sign(args: argparse.Namespace) -> int:
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
             fh.write(text + "\n")
-        print(f"signed by role='{args.role}' key_id={kp.key_id}", file=sys.stderr)
+        print(f"signed by role='{args.role}' key_id={signing_key.key_id}", file=sys.stderr)
     else:
         print(text)
     return 0
@@ -180,10 +184,17 @@ def cmd_sign(args: argparse.Namespace) -> int:
 def cmd_verify(args: argparse.Namespace) -> int:
     manifest = _load_manifest(args.manifest)
     ctx = VerificationContext()
-    for path in args.key_file:
-        ctx.add_key_b64url(_read_key(path))
-
-    result = verify_manifest(manifest, ctx)
+    try:
+        for path in args.key_file or []:
+            add_public_key(ctx, _read_key(path), typed=False)
+        for role, signer, path in args.trust_key or []:
+            kid = add_public_key(ctx, _read_key(path), typed=True)
+            ctx.bind_key(kid, role=SignatureRole(role), signer=signer)
+        result = verify_manifest(manifest, ctx)
+    except (RuntimeError, UnsupportedAlgorithm) as exc:
+        raise _InputFileError("verification algorithm unavailable; native ML-DSA support required") from exc
+    except (TypeError, ValueError) as exc:
+        raise _InputFileError("invalid trusted public key, role, identity or key type") from exc
     report = {
         "ok": result.ok,
         "signatures": [
@@ -543,7 +554,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="wcm", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_keygen = sub.add_parser("keygen", help="Generate an Ed25519 key pair")
+    p_keygen = sub.add_parser("keygen", help="Generate a manifest signing key pair")
+    p_keygen.add_argument("--algorithm", choices=ALGORITHMS, default="Ed25519",
+                          help="Explicit signing profile (default: Ed25519)")
     p_keygen.add_argument(
         "--out",
         default=None,
@@ -561,19 +574,24 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_sign.add_argument("--signer", required=True, help="The signer's identity string")
     p_sign.add_argument(
-        "--key-file", required=True, help="File holding the signer's private key (base64url)"
+        "--key-file", required=True, help="Private key file: legacy Ed25519 base64url or typed signing-key JSON"
     )
+    p_sign.add_argument("--algorithm", choices=ALGORITHMS, default=None,
+                        help="Require this algorithm; otherwise use the typed key profile")
     p_sign.add_argument("--out", default=None, help="Output path (default: stdout)")
     p_sign.set_defaults(func=cmd_sign)
 
     p_verify = sub.add_parser("verify", help="Verify a manifest's joint signatures")
     p_verify.add_argument("manifest", help="Path to the manifest JSON")
-    p_verify.add_argument(
+    trust = p_verify.add_mutually_exclusive_group(required=True)
+    trust.add_argument(
         "--key-file",
         action="append",
-        required=True,
         help="File holding a trusted public key (base64url); repeat for multiple",
     )
+    trust.add_argument("--trust-key", action="append", nargs=3,
+                       metavar=("ROLE", "SIGNER", "FILE"),
+                       help="Bind a trusted typed or Ed25519 public key to role and identity; repeat")
     p_verify.set_defaults(func=cmd_verify)
 
     p_digest = sub.add_parser("digest-artifact", help="Hash a local model file or directory")

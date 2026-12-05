@@ -71,6 +71,7 @@ plugins:
           - reference-kbs.md
           - protected-runtime-evidence.md
           - hybrid-key-sealing.md
+          - pq-signing-cli.md
           - model-memory-integrity.md
         Project:
           - limitations.md
@@ -123,6 +124,7 @@ nav:
       - Partner hardware validation: partner-hardware-validation.md
       - Protected-runtime evidence: protected-runtime-evidence.md
       - Experimental hybrid key/share sealing: hybrid-key-sealing.md
+      - PQ and dual signing CLI: pq-signing-cli.md
       - Experimental loaded-model integrity: model-memory-integrity.md
       - Runnable examples: https://github.com/agentrust-io/integrations/tree/main/examples/weight-custody-manifest
   - Project:

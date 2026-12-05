@@ -41,6 +41,12 @@ checks the receiver descriptor and reports each expected refusal without plainte
 CI pins the compiler and checks the standalone binary without Python or network.
 No production transport, mandatory conformance level or certification changes.
 
+**Added.** CLI generation, signing and role-bound verification for the existing
+ML-DSA-65 and dual Ed25519 + ML-DSA-65 profiles. Typed key files reject ambiguous
+inputs and algorithm mismatches; explicit PQ requests never fall back. Legacy
+Ed25519 commands remain supported. Key generation now refuses existing paths
+and creates POSIX private files with owner-only permissions.
+
 ## 0.34.0 - 2026-12-05
 
 Changes since 0.33.1. The manifest schema remains v1. Both new capabilities

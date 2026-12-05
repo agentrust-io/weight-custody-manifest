@@ -377,3 +377,14 @@ Apache-2.0. Crypto primitives adapted from the agentrust-io/agent-manifest SDK.
 
 Runtime-record construction, signing and verification sequence semantics:
 [sequence validation](docs/runtime-record-sequences.md).
+
+### PQ and dual signature commands
+
+`wcm keygen --algorithm ML-DSA-65` and
+`--algorithm hybrid-Ed25519-ML-DSA-65` expose the existing signature profiles.
+Use `--out PREFIX` for typed private/public files and repeat
+`wcm verify MANIFEST --trust-key ROLE SIGNER FILE` for each independently trusted
+party. Legacy Ed25519 commands remain supported. Key generation refuses existing
+files; POSIX private outputs use 0600. On Windows, protect the directory ACL.
+See the [full CLI guide](https://wcm.agentrust-io.com/pq-signing-cli/) for key formats,
+refusals and the scope of verification.
