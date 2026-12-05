@@ -498,6 +498,11 @@ wcm conformance --list-vectors
 wcm conformance --list-codes
 ```
 
+The `results` array must contain one object per reported vector, each with
+a unique, nonempty string `id`. A missing or repeated identity makes the
+file ambiguous. The CLI reports the input error on stderr and exits 1 before
+scoring. An empty array is a valid submission with no vectors answered.
+
 Exit status is 0 only if every scored level passed. Three rules make a pass mean
 something:
 
