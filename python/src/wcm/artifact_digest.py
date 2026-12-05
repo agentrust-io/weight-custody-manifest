@@ -77,12 +77,14 @@ def artifact_files(
     Ordered by POSIX relative path. A single file is its own inventory, which is
     the case where a manifest binds one consolidated checkpoint.
     """
+    # Check the supplied root as well as its children. A directory symlink
+    # otherwise passes is_dir() and silently moves the inventory boundary.
+    if path.is_symlink() and not follow_symlinks:
+        raise ArtifactDigestError(_SYMLINK_MESSAGE.format(path=path))
     if not path.exists():
         raise ArtifactDigestError(f"model artifact does not exist: {path}")
 
     if path.is_file():
-        if path.is_symlink() and not follow_symlinks:
-            raise ArtifactDigestError(_SYMLINK_MESSAGE.format(path=path))
         return [path]
 
     if not path.is_dir():

@@ -27,6 +27,14 @@ It adds no protocol changes, hardware evidence, or mandatory conformance tier.
 renamed paths, metadata exclusions and an empty inventory refusal. The fixtures
 ship in the SDK distributions and do not change mandatory L1-L4 conformance.
 
+**Added.** Offline `wcm digest-artifact PATH [--json]` command for the existing
+artifact digest recipe. Input errors return a nonzero exit without a digest;
+the command requires neither network access nor optional model-signing packages.
+
+**Fixed.** Refuse a symbolic-link directory supplied as the artifact root by
+default, consistent with existing file and nested-link handling. Explicit SDK
+`follow_symlinks=True` remains available.
+
 ## 0.34.0 - 2026-12-05
 
 Changes since 0.33.1. The manifest schema remains v1. Both new capabilities

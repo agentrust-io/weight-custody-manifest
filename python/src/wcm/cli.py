@@ -5,6 +5,7 @@ Verbs:
   wcm sign   MANIFEST --role R --signer S --key-file PRIV   Append a signature.
   wcm verify MANIFEST --key-file PUB [--key-file PUB ...]   Verify joint sigs.
   wcm inspect MANIFEST                     Summarize a manifest's fields/policy.
+  wcm digest-artifact PATH [--json]         Compute the local artifact recipe digest.
   wcm gate MANIFEST [--platform P] [--serving-image H] [--gpu-measurement RIM]
            [--memory-fingerprint]          Diagnose a release policy (MOCK attest).
   wcm verify-quote --kind {snp,tdx,gpu} QUOTE [--nonce HEX] [--root PEM]
@@ -31,6 +32,7 @@ import hashlib
 import json
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Optional
 
 from cryptography import x509
@@ -47,6 +49,7 @@ from ._quote_verify import (
 from ._seal import generate_transport_keypair
 from ._signing import Ed25519Signer, ed25519_from_private_b64url, generate_ed25519
 from ._verify import VerificationContext, verify_manifest
+from .artifact_digest import RECIPE_ID, ArtifactDigestError, artifact_digest
 from .kbs import KeyBrokerService
 from .models import MemoryFingerprintChallenge, ServingImageStatus, WeightCustodyManifest
 from .nvidia import build_gpu_verifier
@@ -198,6 +201,18 @@ def cmd_verify(args: argparse.Namespace) -> int:
     }
     print(json.dumps(report, indent=2))
     return 0 if result.ok else 1
+
+
+def cmd_digest_artifact(args: argparse.Namespace) -> int:
+    try:
+        digest = artifact_digest(Path(args.path))
+    except (ArtifactDigestError, OSError) as exc:
+        raise _input_file_error(args.path, exc) from exc
+    if args.json:
+        print(json.dumps({"recipe": RECIPE_ID, "weights_hash": digest}, sort_keys=True))
+    else:
+        print(f"{RECIPE_ID} {digest}")
+    return 0
 
 
 def cmd_inspect(args: argparse.Namespace) -> int:
@@ -560,6 +575,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="File holding a trusted public key (base64url); repeat for multiple",
     )
     p_verify.set_defaults(func=cmd_verify)
+
+    p_digest = sub.add_parser("digest-artifact", help="Hash a local model file or directory")
+    p_digest.add_argument("path", help="Path to a local model file or unpacked snapshot")
+    p_digest.add_argument("--json", action="store_true", help="Print the recipe and digest as JSON")
+    p_digest.set_defaults(func=cmd_digest_artifact)
 
     p_inspect = sub.add_parser("inspect", help="Summarize a manifest's fields and policy")
     p_inspect.add_argument("manifest", help="Path to the manifest JSON")

@@ -329,3 +329,20 @@ def test_size_and_contents_that_disagree_raise(tmp_path: Path, monkeypatch, delt
     monkeypatch.setattr(Path, "stat", fake_path_stat)
     with pytest.raises(ArtifactDigestError, match="while it was being hashed"):
         artifact_digest(target)
+
+
+@pytest.mark.parametrize("follow", [False, True])
+def test_directory_symlink_root_obeys_follow_policy(tmp_path: Path, follow: bool) -> None:
+    target = write(tmp_path / "actual", MODEL)
+    link = tmp_path / "linked-model"
+    try:
+        link.symlink_to(target, target_is_directory=True)
+    except OSError as exc:
+        if sys.platform == "win32" and getattr(exc, "winerror", None) == 1314:
+            pytest.skip("Windows symlink creation needs privilege or Developer Mode")
+        raise
+    if follow:
+        assert artifact_digest(link, follow_symlinks=True) == artifact_digest(target)
+    else:
+        with pytest.raises(ArtifactDigestError, match="symbolic link"):
+            artifact_digest(link)

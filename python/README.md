@@ -214,6 +214,15 @@ pip install --no-deps -e .
 
 ## Quickstart (CLI)
 
+To calculate a local file or model directory's `weights_hash` with the SDK's
+optional `wcm-artifact-digest/v1` recipe, run `wcm digest-artifact PATH`.
+Pass `--json` to read the `recipe` and `weights_hash` fields in a script.
+Compare this value with an independently approved digest using the same recipe.
+The command runs offline without the optional `model-signing` dependency.
+It refuses symlinks (including the supplied root), missing paths and empty
+inventories with exit status 1, writes the diagnostic to stderr and prints no
+success result. It has no option to follow symlinks.
+
 ```bash
 # 1. keys for the two required parties (writes builder + builder.pub, etc.)
 wcm keygen --out builder
