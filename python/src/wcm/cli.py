@@ -228,6 +228,25 @@ def cmd_digest_artifact(args: argparse.Namespace) -> int:
 
 def cmd_inspect(args: argparse.Namespace) -> int:
     m = _load_manifest(args.manifest)
+    if getattr(args, "crypto_inventory", False):
+        from .crypto_inventory import crypto_inventory
+        ctx = None
+        if args.trust_key:
+            ctx = VerificationContext()
+            try:
+                for role, signer, path in args.trust_key:
+                    kid = add_public_key(ctx, _read_key(path), typed=True)
+                    ctx.bind_key(kid, role=SignatureRole(role), signer=signer)
+            except (RuntimeError, UnsupportedAlgorithm, TypeError, ValueError) as exc:
+                raise _InputFileError("invalid or unavailable inventory trust configuration") from exc
+        try:
+            report = crypto_inventory(m, context=ctx, transport_profile=args.transport_profile)
+        except (RuntimeError, UnsupportedAlgorithm, TypeError, ValueError) as exc:
+            raise _InputFileError("inventory verification unavailable or invalid") from exc
+        print(json.dumps(report, sort_keys=True, indent=2))
+        return 1 if report["manifest_authorization"] == "invalid" or report["key_transport"]["status"] == "unsupported" else 0
+    if getattr(args, "trust_key", None) or getattr(args, "transport_profile", None) is not None:
+        raise _InputFileError("inventory options require --crypto-inventory")
     rp = m.release_policy
     gpu = rp.required_gpu_measurement.rim_pin if rp.required_gpu_measurement else "none"
     roles = ", ".join(sorted({s.role.value for s in m.signatures})) or "unsigned"
@@ -601,6 +620,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_inspect = sub.add_parser("inspect", help="Summarize a manifest's fields and policy")
     p_inspect.add_argument("manifest", help="Path to the manifest JSON")
+    p_inspect.add_argument("--crypto-inventory", action="store_true",
+                           help="Emit a redacted operation-level crypto inventory as JSON")
+    p_inspect.add_argument("--transport-profile", default=None,
+                           help="Explicit operator configuration; never inferred from signatures")
+    p_inspect.add_argument("--trust-key", action="append", nargs=3,
+                           metavar=("ROLE", "SIGNER", "FILE"),
+                           help="Optional independent role-bound trust for signature verification")
     p_inspect.set_defaults(func=cmd_inspect)
 
     p_gate = sub.add_parser(
