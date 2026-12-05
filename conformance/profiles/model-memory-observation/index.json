@@ -1,0 +1,57 @@
+{
+  "profile": "wcm-model-memory-observation-portable-v1",
+  "wcm_base": "9a09f4e",
+  "fixture_created_at": "2026-12-04T00:00:00Z",
+  "observation_time": "fixed software-fixture generation label; not a field authenticated by the observation",
+  "evidence_class": "offline replay",
+  "observer_public_key_b64url": "n8xwKtGIihulmbdm3Bx9R3VJJc8i_wuhkxSAZTH9IsE",
+  "transport_public_key": "3434343434343434343434343434343434343434343434343434343434343434",
+  "challenge_nonce": "1212121212121212121212121212121212121212121212121212121212121212",
+  "challenge_issued_at": "2026-12-04T00:00:00Z",
+  "challenge_ttl_seconds": 30,
+  "declared_coverage": [
+    "adapter.bias: 4 bytes",
+    "linear.weight: 8 bytes"
+  ],
+  "trust": "separately approved baseline, observer public key, transport public key and issued single-use nonce; toy observer trusted to enumerate and snapshot only declared buffers",
+  "cases": [
+    {
+      "id": "accept",
+      "observation": "accept.json",
+      "baseline": "baseline.json",
+      "expected": true
+    },
+    {
+      "id": "wrong-nonce",
+      "observation": "wrong-nonce.json",
+      "baseline": "baseline.json",
+      "expected": false
+    },
+    {
+      "id": "omitted-buffer",
+      "observation": "omitted-buffer.json",
+      "baseline": "baseline.json",
+      "expected": false
+    },
+    {
+      "id": "wrong-observer",
+      "observation": "accept.json",
+      "baseline": "baseline.json",
+      "expected": false,
+      "observer_public_key_b64url": "7jH4PIinEhmm_Pm-4NqbwiYgWI9aFaYUVVNQTflknlw"
+    },
+    {
+      "id": "changed-layout",
+      "observation": "accept.json",
+      "baseline": "changed-layout.json",
+      "expected": false
+    },
+    {
+      "id": "wrong-transport",
+      "observation": "accept.json",
+      "baseline": "baseline.json",
+      "expected": false,
+      "transport_public_key": "7878787878787878787878787878787878787878787878787878787878787878"
+    }
+  ]
+}

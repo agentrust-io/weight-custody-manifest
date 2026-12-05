@@ -1,0 +1,19 @@
+{
+  "buffers": [
+    {
+      "name": "adapter.bias",
+      "nbytes": 4,
+      "sha256": "e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c"
+    },
+    {
+      "name": "linear.weight",
+      "nbytes": 8,
+      "sha256": "2fd848aa90e817e10e20985de4e8ac6a09b0fe70623d6b952e46800be6b025b9"
+    }
+  ],
+  "kind": "wcm-model-memory-baseline-v1",
+  "manifest_hash": "sha256:b9458cef297114fd0ae1109f523f8e6829cc698a5c72f101db15ac5cdc2dd962",
+  "weights_hash": "sha256:169e73adeeb9ee2cbf78b5878c95ebef88d580774a6005a367c8e35458658027",
+  "serving_image_measurement": "sha256:7f01f821332f867d225bc1d85809bda382a19e3069c1b1ce9e0bfd14bc57d936",
+  "layout_id": "different-layout-v1"
+}
