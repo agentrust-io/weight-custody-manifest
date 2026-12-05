@@ -1,0 +1,109 @@
+{
+  "files": {
+    "AGENTS.md": {
+      "bytes": 7174,
+      "sha256": "f98bc2cb1887f7186c7a5c105e8b0835cad8ac38f6f67b0c6595cf089ccecd17"
+    },
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "THIRD_PARTY.md": {
+      "bytes": 115931,
+      "sha256": "7b3ee916ca8583e02f91cfc42762d51f93edfb4a1c73b5cd44d734b2b14593f7"
+    },
+    "docs/format/format_rules.py": {
+      "bytes": 57105,
+      "sha256": "2b59e84f15ca5889554436c418b10e36648117361c4043baa9568673619765e7"
+    },
+    "examples/accepted-proof/ID.txt": {
+      "bytes": 65,
+      "sha256": "ad3a4c1abecbae4d9f4f8640851f64796b9b1c595b40ea566d797f25ef2e7ff1"
+    },
+    "examples/accepted-proof/README.md": {
+      "bytes": 9214,
+      "sha256": "1d61a46f28e8b22ab2730eb255440b42925e60e20b810d23dbdd833aee5b0de7"
+    },
+    "examples/accepted-proof/config/KL.bin": {
+      "bytes": 464,
+      "sha256": "b8fb55ed7c70c4cdc7bac01e804dd0dc79349022ba7972957c7e50a29dc974a2"
+    },
+    "examples/accepted-proof/config/layout.txt": {
+      "bytes": 27038,
+      "sha256": "a0cce649d992c6f17d1e27c68ac4b900b828ff6ef0bfe8da7c2491fed9f02225"
+    },
+    "examples/accepted-proof/config/policy.txt": {
+      "bytes": 2479,
+      "sha256": "8d9ae1dda2e503550cafade93c54c1b8ecc8eb4b6dab3b843c72a478bb892d2f"
+    },
+    "examples/accepted-proof/example.proof": {
+      "bytes": 4145300,
+      "sha256": "5ed47fd101093e826a5bc833e57633e5a9237b49213c8f37cf518a3c1c8d9d99"
+    },
+    "examples/accepted-proof/example.req": {
+      "bytes": 264,
+      "sha256": "ce700974a03d43586d66ca742f9bbc8ad45c936d03dfdb8614dd559a2780aa13"
+    },
+    "examples/accepted-proof/example.y": {
+      "bytes": 4,
+      "sha256": "add7f2a4843f8c512c0e2875546581db11b9ba227ee008b5f719dfacb125de76"
+    },
+    "examples/accepted-proof/ivk/key.bin": {
+      "bytes": 1096408,
+      "sha256": "123dc39e8947fd3ba838d7a1a35d587c2f0e1707d1bca9b6ed551b52bf0c2e09"
+    },
+    "examples/accepted-proof/ivk/leaf/0.bin": {
+      "bytes": 536952,
+      "sha256": "c9484f50fedfaf4e28ec9d1b5d19c3cd5e97bf4582511da49f9eb5693f10e1e0"
+    },
+    "examples/protocol-toy-false-files/LIST.tsv": {
+      "bytes": 4278,
+      "sha256": "902eb0d46a2e926e3c7e0f5961ba6b9378c3e1d7f5230741213b08bf3f55ffb0"
+    },
+    "examples/protocol-toy-false-files/false/product/tiny.cheat-PSC_FALSE_TARGET.proof": {
+      "bytes": 7680,
+      "sha256": "9d7f3cf2a01e80261b093cd1003209687608ed562c21025e444c8ba3eb618c03"
+    },
+    "examples/protocol-toy-false-files/honest/product/tiny.configuration": {
+      "bytes": 229,
+      "sha256": "eab103680b3b26b0099786e3ad58ccfcb1238b54c511789846d0df1c8059ba3d"
+    },
+    "examples/protocol-toy-false-files/honest/product/tiny.parameters": {
+      "bytes": 2949,
+      "sha256": "ac19bfd23e85f646aefb133d545a46f0028739ef276f5d26db0db4584aa77c7f"
+    },
+    "tests/new/second/toy_check.py": {
+      "bytes": 39854,
+      "sha256": "f418b704ec59a7efc36cc78d225b1a81e384a9f22359131db08748a36ea53e55"
+    },
+    "verifier/build.sh": {
+      "bytes": 22171,
+      "sha256": "82d48c5a21a47524da7fc37e1962d37b6a313d6a306c4d8107e5cf4be4588321"
+    }
+  },
+  "license": "Apache-2.0; upstream third-party notices remain applicable",
+  "model_commitment": "79a5a2bc7a469b40df73dedf40abeb740671e8ae8077738bd3743897aeb22183",
+  "model_files": [
+    "examples/accepted-proof/example.proof",
+    "examples/accepted-proof/example.req",
+    "examples/accepted-proof/example.y",
+    "examples/accepted-proof/ID.txt",
+    "examples/accepted-proof/config/KL.bin",
+    "examples/accepted-proof/config/layout.txt",
+    "examples/accepted-proof/config/policy.txt",
+    "examples/accepted-proof/ivk/key.bin",
+    "examples/accepted-proof/ivk/leaf/0.bin"
+  ],
+  "revision": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c",
+  "source": "https://github.com/anthropics/FlashProve",
+  "toy_configuration": "examples/protocol-toy-false-files/honest/product/tiny.configuration",
+  "toy_files": [
+    "docs/format/format_rules.py",
+    "tests/new/second/toy_check.py",
+    "examples/protocol-toy-false-files/false/product/tiny.cheat-PSC_FALSE_TARGET.proof",
+    "examples/protocol-toy-false-files/honest/product/tiny.parameters",
+    "examples/protocol-toy-false-files/honest/product/tiny.configuration"
+  ],
+  "toy_parameters": "examples/protocol-toy-false-files/honest/product/tiny.parameters",
+  "toy_proof": "examples/protocol-toy-false-files/false/product/tiny.cheat-PSC_FALSE_TARGET.proof"
+}

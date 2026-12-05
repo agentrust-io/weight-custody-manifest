@@ -1,0 +1,47 @@
+{
+  "artifact_text": "WCM FlashProve interoperability synthetic release marker v1\nThis is public test data, not model weights.\n",
+  "authentication": "unestablished; unsigned synthetic manifest",
+  "baseline_commit": "9a09f4e",
+  "manifest": {
+    "builder": {
+      "identity": "research-example-builder",
+      "signing_key": "ed25519:synthetic-not-a-real-key"
+    },
+    "custody": {
+      "attestation_cadence": "24h",
+      "custodian": "synthetic-recipient",
+      "custodian_type": "customer-self-custody",
+      "enclave_id": "did:example:flashprove-research",
+      "kbs_image": {
+        "measurement": "sha256:3d40f6a13df440092e42f32a0987bcf82d76353519db08ebb12edd93320a39b9",
+        "signer": "ed25519:synthetic-not-a-real-key"
+      }
+    },
+    "manifest_version": "1.0",
+    "release_policy": {
+      "required_assurance_tier": "hardware-attested",
+      "required_hw_platform": [
+        "amd-sev-snp"
+      ],
+      "required_serving_image": {
+        "accepted_measurements": [
+          {
+            "measurement": "sha256:3b3161dd3ac55990318450c70352d0d96cd47c657ae1ba91db196e3c4e801d30",
+            "status": "current"
+          }
+        ],
+        "release_rule": "prefer-current",
+        "signer": "ed25519:synthetic-not-a-real-key"
+      }
+    },
+    "release_terms": {
+      "license": "Apache-2.0",
+      "permitted_derivatives": "research-only fixture",
+      "permitted_environments": [
+        "attested-enclave"
+      ]
+    },
+    "weights_hash": "sha256:5902a7bd121ef1961b2c504abb79298f589b100e7a8d29a374d4228463f09319"
+  },
+  "manifest_sha256": "sha256:ff629b251af7f94b5f305eec39d42d12694cb6ff5933a64bdd2fa2ad244f9bf7"
+}
