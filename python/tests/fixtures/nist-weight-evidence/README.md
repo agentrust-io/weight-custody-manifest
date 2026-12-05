@@ -1,0 +1,1 @@
+Original synthetic ASCII fixture bytes, Apache-2.0. Public/proprietary are scenario labels, not real licensing or secrecy claims. No trained models, customer data or external records. Test encryption keys are ephemeral.

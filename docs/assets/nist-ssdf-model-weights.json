@@ -1,0 +1,147 @@
+{
+  "task": "PS.1.3",
+  "source_checked": "2026-12-04",
+  "source": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218A.pdf",
+  "rows": [
+    {
+      "scenario": "public",
+      "recommendation": "PS.1.3.R1",
+      "source": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218A.pdf#page=20",
+      "source_version": "July 2024 final, printed page 12",
+      "scope": "separation of weights/configuration from training and evaluation data",
+      "claim": "operator-evidence-required",
+      "evidence": [],
+      "fixture": "python/tests/fixtures/nist-weight-evidence/public-weights.txt",
+      "remaining_owner": "model operator / development owner / risk owner",
+      "remaining_evidence": "Operator supplies storage architecture and separation controls; WCM manifest alone does not establish separation.",
+      "confidentiality": "out-of-scope-original-public-weights",
+      "complete_weights_and_configuration_verified": false
+    },
+    {
+      "scenario": "public",
+      "recommendation": "PS.1.3.R2",
+      "source": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218A.pdf#page=20",
+      "source_version": "July 2024 final, printed page 12",
+      "scope": "point-in-time artifact integrity and declared buffer sample only",
+      "claim": "partial-evidence",
+      "evidence": [
+        {
+          "node": "python/tests/test_nist_weight_evidence.py::test_public_release_integrity",
+          "class": "offline replay"
+        },
+        {
+          "node": "python/tests/test_nist_weight_evidence.py::test_declared_buffer_sample_does_not_cover_configuration",
+          "class": "simulated"
+        }
+      ],
+      "fixture": "python/tests/fixtures/nist-weight-evidence/public-weights.txt",
+      "remaining_owner": "model operator / development owner / risk owner",
+      "remaining_evidence": "Operator supplies continuing monitoring, complete configuration coverage, access logs and response processes; closed-model confidentiality is not established by replay.",
+      "confidentiality": "out-of-scope-original-public-weights",
+      "complete_weights_and_configuration_verified": false
+    },
+    {
+      "scenario": "public",
+      "recommendation": "PS.1.3.R3",
+      "source": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218A.pdf#page=20",
+      "source_version": "July 2024 final, printed page 12",
+      "scope": "least privilege during development",
+      "claim": "operator-evidence-required",
+      "evidence": [],
+      "fixture": "python/tests/fixtures/nist-weight-evidence/public-weights.txt",
+      "remaining_owner": "model operator / development owner / risk owner",
+      "remaining_evidence": "Development owner supplies identities, roles, access approvals and audit trails; deployment key-release tests are not a development access-control assessment.",
+      "confidentiality": "out-of-scope-original-public-weights",
+      "complete_weights_and_configuration_verified": false
+    },
+    {
+      "scenario": "public",
+      "recommendation": "PS.1.3.R4",
+      "source": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218A.pdf#page=20",
+      "source_version": "July 2024 final, printed page 12",
+      "scope": "selected signatures, hashes and (proprietary scenario) gated encrypted-key release",
+      "claim": "partial-evidence",
+      "evidence": [
+        {
+          "node": "python/tests/test_nist_weight_evidence.py::test_public_release_integrity",
+          "class": "offline replay"
+        }
+      ],
+      "fixture": "python/tests/fixtures/nist-weight-evidence/public-weights.txt",
+      "remaining_owner": "model operator / development owner / risk owner",
+      "remaining_evidence": "Risk owner supplies proportionality rationale, production key governance and other chosen controls; no air-gap or hardware-isolation claim.",
+      "confidentiality": "out-of-scope-original-public-weights",
+      "complete_weights_and_configuration_verified": false
+    },
+    {
+      "scenario": "proprietary",
+      "recommendation": "PS.1.3.R1",
+      "source": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218A.pdf#page=20",
+      "source_version": "July 2024 final, printed page 12",
+      "scope": "separation of weights/configuration from training and evaluation data",
+      "claim": "operator-evidence-required",
+      "evidence": [],
+      "fixture": "python/tests/fixtures/nist-weight-evidence/proprietary-weights.txt",
+      "remaining_owner": "model operator / development owner / risk owner",
+      "remaining_evidence": "Operator supplies storage architecture and separation controls; WCM manifest alone does not establish separation.",
+      "confidentiality": "operator-evidence-required",
+      "complete_weights_and_configuration_verified": false
+    },
+    {
+      "scenario": "proprietary",
+      "recommendation": "PS.1.3.R2",
+      "source": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218A.pdf#page=20",
+      "source_version": "July 2024 final, printed page 12",
+      "scope": "point-in-time artifact integrity and declared buffer sample only",
+      "claim": "partial-evidence",
+      "evidence": [
+        {
+          "node": "python/tests/test_nist_weight_evidence.py::test_proprietary_release_and_wrong_image_denial",
+          "class": "simulated"
+        },
+        {
+          "node": "python/tests/test_nist_weight_evidence.py::test_declared_buffer_sample_does_not_cover_configuration",
+          "class": "simulated"
+        }
+      ],
+      "fixture": "python/tests/fixtures/nist-weight-evidence/proprietary-weights.txt",
+      "remaining_owner": "model operator / development owner / risk owner",
+      "remaining_evidence": "Operator supplies continuing monitoring, complete configuration coverage, access logs and response processes; closed-model confidentiality is not established by replay.",
+      "confidentiality": "operator-evidence-required",
+      "complete_weights_and_configuration_verified": false
+    },
+    {
+      "scenario": "proprietary",
+      "recommendation": "PS.1.3.R3",
+      "source": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218A.pdf#page=20",
+      "source_version": "July 2024 final, printed page 12",
+      "scope": "least privilege during development",
+      "claim": "operator-evidence-required",
+      "evidence": [],
+      "fixture": "python/tests/fixtures/nist-weight-evidence/proprietary-weights.txt",
+      "remaining_owner": "model operator / development owner / risk owner",
+      "remaining_evidence": "Development owner supplies identities, roles, access approvals and audit trails; deployment key-release tests are not a development access-control assessment.",
+      "confidentiality": "operator-evidence-required",
+      "complete_weights_and_configuration_verified": false
+    },
+    {
+      "scenario": "proprietary",
+      "recommendation": "PS.1.3.R4",
+      "source": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218A.pdf#page=20",
+      "source_version": "July 2024 final, printed page 12",
+      "scope": "selected signatures, hashes and (proprietary scenario) gated encrypted-key release",
+      "claim": "partial-evidence",
+      "evidence": [
+        {
+          "node": "python/tests/test_nist_weight_evidence.py::test_proprietary_release_and_wrong_image_denial",
+          "class": "simulated"
+        }
+      ],
+      "fixture": "python/tests/fixtures/nist-weight-evidence/proprietary-weights.txt",
+      "remaining_owner": "model operator / development owner / risk owner",
+      "remaining_evidence": "Risk owner supplies proportionality rationale, production key governance and other chosen controls; no air-gap or hardware-isolation claim.",
+      "confidentiality": "operator-evidence-required",
+      "complete_weights_and_configuration_verified": false
+    }
+  ]
+}
