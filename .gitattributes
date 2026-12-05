@@ -11,3 +11,6 @@ python/tests/fixtures/live-validation/weight-custody-manifest/paired-2026-08-20/
 # Synthetic disclosure release hashes must survive platform checkout conventions.
 papers/zk-audit-disclosure/*.json text eol=lf
 papers/zk-audit-disclosure/releases/*.json text eol=lf
+
+# Proposal examples include strict canonical JSON bytes.
+conformance/proposals/zk-custody/*.json text eol=lf

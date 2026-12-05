@@ -57,6 +57,11 @@ exact, rounded, joined and minimized public views. Raw projections and explicit
 observer assumptions accompany identification counts; no ZK or model privacy
 guarantee is claimed.
 
+**Proposal.** Define review-only ZK custody public inputs, a shared-release
+witness requirement and explicit disclosure/recipient trust boundaries. Frozen
+encoding examples and refusal tests do not implement proof verification,
+authorization or model execution.
+
 ## 0.34.0 - 2026-12-05
 
 Changes since 0.33.1. The manifest schema remains v1. Both new capabilities

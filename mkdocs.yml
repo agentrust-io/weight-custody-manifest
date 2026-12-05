@@ -127,6 +127,8 @@ nav:
       - PQ and dual signing CLI: pq-signing-cli.md
       - Experimental loaded-model integrity: model-memory-integrity.md
       - Runnable examples: https://github.com/agentrust-io/integrations/tree/main/examples/weight-custody-manifest
+  - Proposals:
+      - ZK custody statement (review only): proposals/zk-custody-statement.md
   - Project:
       - Roadmap: roadmap.md
       - Limitations: limitations.md
