@@ -11,6 +11,11 @@ IDs before scoring, instead of converting IDs or silently overwriting a row.
 The CLI reports input diagnostics; well-formed empty or incomplete results
 remain scored failures. This does not authenticate externally supplied results.
 
+**Docs.** Generate portable-conformance counts, vendor fixture IDs and a
+versioned corpus inventory from the checked-out vectors. CI detects stale
+coverage tables. Captured GCP TDX replay remains separate from Azure TDX, GPU
+vendor vectors and trusted-time qualification.
+
 ## 0.34.0 - 2026-12-05
 
 Changes since 0.33.1. The manifest schema remains v1. Both new capabilities

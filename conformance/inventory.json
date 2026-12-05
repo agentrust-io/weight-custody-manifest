@@ -1,0 +1,777 @@
+{
+  "profile": "wcm-conformance-inventory/v1",
+  "scope": "portable vectors only; inventory is not a test verdict",
+  "digest_recipe": "SHA-256 of ASCII JSON with sorted keys, compact separators and no nonfinite numbers; profile and vectors fields only",
+  "corpus_digest": "sha256:71b6661194587ef419e81a605575237047d0804e59e7d5e96962dc4c35c9a5e1",
+  "total_vectors": 104,
+  "levels": [
+    {
+      "id": "L1",
+      "title": "Manifest and joint signature",
+      "count": 38,
+      "kinds": [
+        "manifest",
+        "signature"
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "Attestation-gated release",
+      "count": 44,
+      "kinds": [
+        "gate",
+        "vendor"
+      ]
+    },
+    {
+      "id": "L3",
+      "title": "Runtime custody",
+      "count": 12,
+      "kinds": [
+        "custody"
+      ]
+    },
+    {
+      "id": "L4",
+      "title": "Derivative lineage",
+      "count": 10,
+      "kinds": [
+        "lineage"
+      ]
+    }
+  ],
+  "vendor_fixture_ids": [
+    "accept-snp-azure-attestation-key",
+    "accept-tdx-gcp-seam15-nonce-digest"
+  ],
+  "vectors": [
+    {
+      "id": "accept-key-usable-inside-the-window",
+      "level": "L3",
+      "kind": "custody",
+      "path": "custody/accept-key-usable-inside-the-window.json",
+      "document_sha256": "9700cd466a67990f185af796295f5bd81863c431f915ad5489301bd84a3b57ab"
+    },
+    {
+      "id": "accept-reattestation-renews-the-lease",
+      "level": "L3",
+      "kind": "custody",
+      "path": "custody/accept-reattestation-renews-the-lease.json",
+      "document_sha256": "d6ec2d8d9445d89e41649c05d9ed8df7d3baedbd5b70bfef5a27b3b10327e5ae"
+    },
+    {
+      "id": "accept-reattestation-resets-the-operation-budget",
+      "level": "L3",
+      "kind": "custody",
+      "path": "custody/accept-reattestation-resets-the-operation-budget.json",
+      "document_sha256": "47e19227ef7f381e74e5d4e8bc4710ad9f02a4d6f770210894154535c0fa5213"
+    },
+    {
+      "id": "accept-time-floor-none-on-best-effort",
+      "level": "L3",
+      "kind": "custody",
+      "path": "custody/accept-time-floor-none-on-best-effort.json",
+      "document_sha256": "f324cd0806ac74a0ef1fdb0bb0ace1b9655666d7a3989e2d772e4b924a80dfc8"
+    },
+    {
+      "id": "accept-time-floor-sound-on-secure-tsc",
+      "level": "L3",
+      "kind": "custody",
+      "path": "custody/accept-time-floor-sound-on-secure-tsc.json",
+      "document_sha256": "39ff169f36049e5c9fa6f77c1d63e02df0e337ac0563444e635fa5577ddc0e26"
+    },
+    {
+      "id": "accept-time-floor-weaker-on-hybrid",
+      "level": "L3",
+      "kind": "custody",
+      "path": "custody/accept-time-floor-weaker-on-hybrid.json",
+      "document_sha256": "cc1ff1d94a1fd8c89cf4d370e02d2ecd33749bbb48074c60477cf8df33e8e92d"
+    },
+    {
+      "id": "reject-idle-session-wiped-on-tick",
+      "level": "L3",
+      "kind": "custody",
+      "path": "custody/reject-idle-session-wiped-on-tick.json",
+      "document_sha256": "2e2ddc0c56239484ffc9ee264a523341126def86784ccf9dc6c17b0bb6ad03df"
+    },
+    {
+      "id": "reject-key-wiped-when-lease-lapses",
+      "level": "L3",
+      "kind": "custody",
+      "path": "custody/reject-key-wiped-when-lease-lapses.json",
+      "document_sha256": "cf73e93ba268831bf3f7623575efa46bde8c9662d05f904d9e7880122afee7d0"
+    },
+    {
+      "id": "reject-operation-budget-exhausted",
+      "level": "L3",
+      "kind": "custody",
+      "path": "custody/reject-operation-budget-exhausted.json",
+      "document_sha256": "4c7c96f2beafcba481080ed5f775db4c9215a3a839f15b3060a0bbea388bb207"
+    },
+    {
+      "id": "reject-short-cadence-lapses-sooner",
+      "level": "L3",
+      "kind": "custody",
+      "path": "custody/reject-short-cadence-lapses-sooner.json",
+      "document_sha256": "40262d5e0a8fe03c98a0d4de40557da7d05f11b8c9abe159596f756533908e58"
+    },
+    {
+      "id": "reject-wall-clock-wins-over-a-remaining-budget",
+      "level": "L3",
+      "kind": "custody",
+      "path": "custody/reject-wall-clock-wins-over-a-remaining-budget.json",
+      "document_sha256": "0a85a32a625998c7cb41bb13789693f9990aa96ed51afe306aff06a1645feaa9"
+    },
+    {
+      "id": "reject-wipe-is-not-recoverable-by-reattesting",
+      "level": "L3",
+      "kind": "custody",
+      "path": "custody/reject-wipe-is-not-recoverable-by-reattesting.json",
+      "document_sha256": "cb4142c9bb7609cb9aed1d21ed350abcc0b8fef5994e51a60a32b44be5254fce"
+    },
+    {
+      "id": "accept-channel-bound-quote-binds-the-transport-key",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/accept-channel-bound-quote-binds-the-transport-key.json",
+      "document_sha256": "e5b1daced8ee520329b1c9344f857e6a879c965f76a8ec60c27eddb2e60f9503"
+    },
+    {
+      "id": "accept-channel-bound-release-returns-sealed-key",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/accept-channel-bound-release-returns-sealed-key.json",
+      "document_sha256": "9808a5cc11fbfd5517f7ea185654e5d0b7d8f02c6e53722a4b0b691fc49306e1"
+    },
+    {
+      "id": "accept-composite-cpu-and-gpu",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/accept-composite-cpu-and-gpu.json",
+      "document_sha256": "8c99481d544f936017ad66884441b55a97cc63ee8297b6b146ce35b14b54fed0"
+    },
+    {
+      "id": "accept-cryptographically-verified-quote",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/accept-cryptographically-verified-quote.json",
+      "document_sha256": "b473d3d056916d74fac0af030d2629bbb410b21e6c91766f6f2f7e99f68c525e"
+    },
+    {
+      "id": "accept-gate-hostile-owner-posture",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/accept-gate-hostile-owner-posture.json",
+      "document_sha256": "b5ecfb86e219d38fef1ff201083bf1f2ac2e34f6ecb51b106eb67be4e2112117"
+    },
+    {
+      "id": "accept-gpu-cc-mode-waived",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/accept-gpu-cc-mode-waived.json",
+      "document_sha256": "061fcb7bb36d4e8131af33d499920bda8577d5b0a87382463fd9716d424a9389"
+    },
+    {
+      "id": "accept-minimal-release",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/accept-minimal-release.json",
+      "document_sha256": "d5c71fccaeb929ec389e8c3b4b32848d37d3d0fe0f3ff0bd42b51374517b419e"
+    },
+    {
+      "id": "accept-naive-retire-after-read-as-utc",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/accept-naive-retire-after-read-as-utc.json",
+      "document_sha256": "759d7cb1abe169585108fc1ea610fa4bcd9908751e02adba776ee63fa655b363"
+    },
+    {
+      "id": "accept-retiring-image-when-no-current-exists",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/accept-retiring-image-when-no-current-exists.json",
+      "document_sha256": "d0542a2cc3d495f72e27fb2190230d29c5483c3d7f7c8ba2ba62082abf597eb7"
+    },
+    {
+      "id": "accept-two-releases-need-two-nonces",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/accept-two-releases-need-two-nonces.json",
+      "document_sha256": "2396d9cc8059597fa7c7b0f4d1d64b68daa24acfb650acdd63dca83aa8f74d58"
+    },
+    {
+      "id": "deny-assurance-tier-below-policy",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-assurance-tier-below-policy.json",
+      "document_sha256": "f6f52a8741b6a84d07a6649122cc6841f654c0868d37f7356c1ffdee74976aff"
+    },
+    {
+      "id": "deny-channel-binding-absent-when-required",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-channel-binding-absent-when-required.json",
+      "document_sha256": "080cae3631c95519a91abde6a962fcca896907d0ce276f302155c436207487df"
+    },
+    {
+      "id": "deny-evidence-verification-required-without-verifier",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-evidence-verification-required-without-verifier.json",
+      "document_sha256": "08777196907c81a758c25feb32eed57ebbfb56864a6e81a37d5c42b1aae42160"
+    },
+    {
+      "id": "deny-expired-nonce",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-expired-nonce.json",
+      "document_sha256": "389cf695aaed029c4222756e2ef3b04c1376061ac9ecb1ce399c544fecf0ee7e"
+    },
+    {
+      "id": "deny-gpu-cc-mode-absent",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-gpu-cc-mode-absent.json",
+      "document_sha256": "babec6adb24b7e8c2ce26b46637052e4509fd8ed345832b24f9e616c4f0cae6d"
+    },
+    {
+      "id": "deny-gpu-cc-mode-asserted-but-unverified",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-gpu-cc-mode-asserted-but-unverified.json",
+      "document_sha256": "42b84eeb089ff1b6f8d970707a058f20820d22284bc8a418d628830e609f2dea"
+    },
+    {
+      "id": "deny-gpu-cc-mode-off",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-gpu-cc-mode-off.json",
+      "document_sha256": "1b0c38ec1cec19f768eacb967a58cac6e81bb65cabb28ae4334e2fc947aed208"
+    },
+    {
+      "id": "deny-gpu-measurement-mismatch",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-gpu-measurement-mismatch.json",
+      "document_sha256": "21f32afa95d52a0bc321879532aad1d505786044cadea75cebf3ef119ece38d1"
+    },
+    {
+      "id": "deny-gpu-not-bound-to-cpu-quote",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-gpu-not-bound-to-cpu-quote.json",
+      "document_sha256": "8e3ab4703a0ed989cff9771092f3c09119a31d50c83a07188381de8f3c2189cb"
+    },
+    {
+      "id": "deny-gpu-report-absent",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-gpu-report-absent.json",
+      "document_sha256": "0dc8c719ca214c47c817eba88398c1192a4a7419058370b38b7654d50b3d07b4"
+    },
+    {
+      "id": "deny-malformed-transport-key",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-malformed-transport-key.json",
+      "document_sha256": "b3146d7a1326d001775ec624d443083a8b25564ae1b2e987ad07b0ebf984f66a"
+    },
+    {
+      "id": "deny-memory-fingerprint-absent",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-memory-fingerprint-absent.json",
+      "document_sha256": "b2d97a78aad05df264b0365c7f467261bb2978e27bbb211857b86a8a22d31ab1"
+    },
+    {
+      "id": "deny-memory-fingerprint-aliasing-detected",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-memory-fingerprint-aliasing-detected.json",
+      "document_sha256": "32cbbb0b669c25f0d8d5ab7aad2d638939db17e92cdedf92314cf3a043bab4e2"
+    },
+    {
+      "id": "deny-memory-fingerprint-not-bound-to-challenge",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-memory-fingerprint-not-bound-to-challenge.json",
+      "document_sha256": "3c56ae78ec0e2eca64a63de86b435debbb4b296a2e5568d97064daebc021cf9f"
+    },
+    {
+      "id": "deny-never-issued-nonce",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-never-issued-nonce.json",
+      "document_sha256": "da15f8849425b76e60d1312a35d80accaa1e65834719434633c19be1a3d7b790"
+    },
+    {
+      "id": "deny-no-key-for-these-weights",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-no-key-for-these-weights.json",
+      "document_sha256": "39ef8d2a6d233a73761e612cdea21e770b93828e8b997aca857391a000214f81"
+    },
+    {
+      "id": "deny-nonce-consumed-even-by-a-failed-attempt",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-nonce-consumed-even-by-a-failed-attempt.json",
+      "document_sha256": "28265b13f566043eb4ce63ed19ef64cb1ded73a3113ad35d6d72245dbba6b98d"
+    },
+    {
+      "id": "deny-platform-not-in-policy",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-platform-not-in-policy.json",
+      "document_sha256": "78fd52455577a1104ee35eb0c9d54e873ca2dca72c73945f2df8418cd990f95b"
+    },
+    {
+      "id": "deny-replayed-nonce",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-replayed-nonce.json",
+      "document_sha256": "0ec3a75468948b583f73ece51a0d7321bf8b1cb577e76f321e965e231341444e"
+    },
+    {
+      "id": "deny-retiring-image-past-retire-after",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-retiring-image-past-retire-after.json",
+      "document_sha256": "9b08d35cbe5fbdb8bc20f1f6ccfdac2ed337fed9e6fae2e62ec1b7fc84be4f75"
+    },
+    {
+      "id": "deny-retiring-image-while-current-available",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-retiring-image-while-current-available.json",
+      "document_sha256": "d3de6f9614b56f65f433b9a8e9294a93623ce2c7472e0bc056893cd2358f1ba9"
+    },
+    {
+      "id": "deny-revoked-attestation-key",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-revoked-attestation-key.json",
+      "document_sha256": "dca0315d2b1cfc442c10b90307f1e9865ca5bf3baa4c4c5687e814c15aed8d99"
+    },
+    {
+      "id": "deny-revoked-serving-image",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-revoked-serving-image.json",
+      "document_sha256": "59879d7c30d6e3b237c3f04bad8f8c382de79f4cb1e68b06315e883acf51c464"
+    },
+    {
+      "id": "deny-stale-revocation-status",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-stale-revocation-status.json",
+      "document_sha256": "02d32dc61a0a705a0bac613cb6a499bb5374805fe8b1812fa9b433ab1ce26a6d"
+    },
+    {
+      "id": "deny-unknown-serving-image",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-unknown-serving-image.json",
+      "document_sha256": "8b0a0dd4d9ecac69f02f3a6fb8369113974b3c2499a0ba126481193b94248e19"
+    },
+    {
+      "id": "deny-unparseable-retire-after",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/deny-unparseable-retire-after.json",
+      "document_sha256": "c08e9ae899b0856e3d47878e2d20bb46a0a966792dacc83c06bd0d390af9bd51"
+    },
+    {
+      "id": "reject-quote-bound-to-a-different-nonce",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/reject-quote-bound-to-a-different-nonce.json",
+      "document_sha256": "fbd0793488e77b8f4e02043db0c7970ae7d5a0a186d3c62ea787360962504edd"
+    },
+    {
+      "id": "reject-quote-chaining-to-an-untrusted-root",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/reject-quote-chaining-to-an-untrusted-root.json",
+      "document_sha256": "0783be7796314d0855890fc6120f6050c6a3f4d60592da721e4db9ade09163ac"
+    },
+    {
+      "id": "reject-quote-missing-when-a-verifier-is-configured",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/reject-quote-missing-when-a-verifier-is-configured.json",
+      "document_sha256": "b514eac06023574dd34666bf5e1af71879d52375c6976ad19dc6cbf68f676845"
+    },
+    {
+      "id": "reject-quote-report-tampered-after-signing",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/reject-quote-report-tampered-after-signing.json",
+      "document_sha256": "7972752367a0f169027edee1685123cce514ab905f89632538b00a25a176fd78"
+    },
+    {
+      "id": "reject-quote-with-an-expired-leaf",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/reject-quote-with-an-expired-leaf.json",
+      "document_sha256": "0a8b3204f42bf0a336617d6d47b196269378a82cf887e5bf3395883e8d523d7f"
+    },
+    {
+      "id": "reject-relayed-quote-with-a-substituted-transport-key",
+      "level": "L2",
+      "kind": "gate",
+      "path": "gate/reject-relayed-quote-with-a-substituted-transport-key.json",
+      "document_sha256": "46bd5ce48d07df963e75a4de9f38cfabbf23133b4e870793c01ad2c64bfcb9ab"
+    },
+    {
+      "id": "accept-logged-chain-none-revoked",
+      "level": "L4",
+      "kind": "lineage",
+      "path": "lineage/accept-logged-chain-none-revoked.json",
+      "document_sha256": "850ac5b4a6aefa5288fd47db333b8445a77784a27717594f71c732084effd87f"
+    },
+    {
+      "id": "accept-root-only",
+      "level": "L4",
+      "kind": "lineage",
+      "path": "lineage/accept-root-only.json",
+      "document_sha256": "c11526970f4696a89717677a966f46b4d85a75015a13e019648c3cff87a70041"
+    },
+    {
+      "id": "accept-two-generation-chain",
+      "level": "L4",
+      "kind": "lineage",
+      "path": "lineage/accept-two-generation-chain.json",
+      "document_sha256": "1ccc2f05fa1078acabf683fc29a8d7b2e6ff41726cee6993f0c6dedc1a5ea62f"
+    },
+    {
+      "id": "reject-cycle",
+      "level": "L4",
+      "kind": "lineage",
+      "path": "lineage/reject-cycle.json",
+      "document_sha256": "519f6e15d90c93fe50f70a666cb280c0198b3d0734a5f7a104f50cdafbf49ac0"
+    },
+    {
+      "id": "reject-missing-parent",
+      "level": "L4",
+      "kind": "lineage",
+      "path": "lineage/reject-missing-parent.json",
+      "document_sha256": "8911ba49838f5fe5b44b4b56d95ce78dbc2713d58f6876e2867d1874412bbb75"
+    },
+    {
+      "id": "reject-parent-forbids-derivatives",
+      "level": "L4",
+      "kind": "lineage",
+      "path": "lineage/reject-parent-forbids-derivatives.json",
+      "document_sha256": "a040b77e20e5483bfd6a424df1ffc05f7e7d49c2ea168228e0b61b0ab0339bd7"
+    },
+    {
+      "id": "reject-revoked-upstream-cascades",
+      "level": "L4",
+      "kind": "lineage",
+      "path": "lineage/reject-revoked-upstream-cascades.json",
+      "document_sha256": "18e5e28bf50850e0a3f99f9778d4603cca1819a63cec71072b6e105e4c6140c9"
+    },
+    {
+      "id": "reject-upstream-not-logged",
+      "level": "L4",
+      "kind": "lineage",
+      "path": "lineage/reject-upstream-not-logged.json",
+      "document_sha256": "1dab418635c7a94277fa957daf885489329051872fcc9510dedff39b0c6a5312"
+    },
+    {
+      "id": "reject-widened-derivative-policy",
+      "level": "L4",
+      "kind": "lineage",
+      "path": "lineage/reject-widened-derivative-policy.json",
+      "document_sha256": "b26ccb0730c239d734deb579e0122c143520f18513bbcbbc58f80ef5f139fd00"
+    },
+    {
+      "id": "reject-widened-permitted-environments",
+      "level": "L4",
+      "kind": "lineage",
+      "path": "lineage/reject-widened-permitted-environments.json",
+      "document_sha256": "821dd71132c2cde8fbaa8da62516c13466a7870dd36f3698fb134621a151a416"
+    },
+    {
+      "id": "accept-byom-symmetric",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/accept-byom-symmetric.json",
+      "document_sha256": "80bee20cf284e446db34ac3b2f31c6634ffe1704243291ead81b3b4b7eefb494"
+    },
+    {
+      "id": "accept-current-enum-values",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/accept-current-enum-values.json",
+      "document_sha256": "f95a060fc7d672ba0ed9b66e83b101f3f6c0f60ae7a2d34608aebb6d2282d6a6"
+    },
+    {
+      "id": "accept-deprecated-enum-aliases",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/accept-deprecated-enum-aliases.json",
+      "document_sha256": "3a24466ca5cdd5d87e745f7f6abdb8fb9b3acd3754d833995e93a27c6cfe60e5"
+    },
+    {
+      "id": "accept-derivative",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/accept-derivative.json",
+      "document_sha256": "01c628977fb249f85b1614c339efcb6ca61ba5cd0303f037576dd1e0c131ff52"
+    },
+    {
+      "id": "accept-hostile-owner-posture",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/accept-hostile-owner-posture.json",
+      "document_sha256": "de216ec8e8b31761b2d01e68a40f98b49c47f14e7b168ab051dd0e98d9dd5cad"
+    },
+    {
+      "id": "accept-minimal",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/accept-minimal.json",
+      "document_sha256": "9f41542deee847c56c684bd45805ae02071a466ffc0a97650a75211ed072513c"
+    },
+    {
+      "id": "accept-open-base-weights",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/accept-open-base-weights.json",
+      "document_sha256": "e6dc42ad8cd2e0f4ddd49609e132a1d3cb4c9f25aad22697da0ceac4dc97aa79"
+    },
+    {
+      "id": "accept-provenance-model-signing",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/accept-provenance-model-signing.json",
+      "document_sha256": "095c825d73b6d3410a0e62ac8df4a858edc07a4fd5bbbc3964f2bff1faff6846"
+    },
+    {
+      "id": "accept-signature-blocks",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/accept-signature-blocks.json",
+      "document_sha256": "3d0f31ab1c9d932d60745dafcde619c3af979129cbfedaffa3857a018fe68423"
+    },
+    {
+      "id": "accept-sovereign-profile-enabled",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/accept-sovereign-profile-enabled.json",
+      "document_sha256": "96ee9437d7310de9c778c0879571f4a35a14cdc30063b86f5d827234ac0f5f7d"
+    },
+    {
+      "id": "reject-byom-symmetric-custodian-hosted",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-byom-symmetric-custodian-hosted.json",
+      "document_sha256": "6babc15c2e9265b01ec0019b679ba34cf1be15c179e9b6ac8d5129ae6cf8a785"
+    },
+    {
+      "id": "reject-byom-symmetric-hosted-custodian",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-byom-symmetric-hosted-custodian.json",
+      "document_sha256": "d8ca899a952b980bb3e9a01c8a5431a4e1737aefdad2b9074648f2b94b464d85"
+    },
+    {
+      "id": "reject-claim-only-assurance-tier",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-claim-only-assurance-tier.json",
+      "document_sha256": "8b6b8a27b51cc204a2231861f98e32b0d1d1ef536a272c8997930a208558d7ef"
+    },
+    {
+      "id": "reject-empty-accepted-measurements",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-empty-accepted-measurements.json",
+      "document_sha256": "e043a617edfcf73e30c98f7013e8997de83742d46761e581f8850626866b4ea6"
+    },
+    {
+      "id": "reject-empty-required-hw-platform",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-empty-required-hw-platform.json",
+      "document_sha256": "2cb41c9e54dd35f9abb9a752e65576ee779c93717458c21a4a6b041a21f1570f"
+    },
+    {
+      "id": "reject-missing-required-custody",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-missing-required-custody.json",
+      "document_sha256": "fc354cdb1b8dd0938b91e808d9076c44c15619f1a95b43d5d1ae6700256e75fd"
+    },
+    {
+      "id": "reject-non-hex-hash-digest",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-non-hex-hash-digest.json",
+      "document_sha256": "37c7ddcba51f12521c7b2aa636b5c6e9f106202aad6de46aa9584966c44d608e"
+    },
+    {
+      "id": "reject-retire-after-on-current",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-retire-after-on-current.json",
+      "document_sha256": "308d1385d4d53e193a89e43ff2f60444da5ab86ba19b7817dc286dbd466db407"
+    },
+    {
+      "id": "reject-retiring-without-retire-after",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-retiring-without-retire-after.json",
+      "document_sha256": "755b9a89e98e4b2ba31fbdc57eb59eea7372cfe1f4fdb9c5c5abb2fdd4eb3654"
+    },
+    {
+      "id": "reject-self-derivation",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-self-derivation.json",
+      "document_sha256": "620dfc6bddba5d9ba6a9ca7359bb96c7beefb744bebe5f8226d1e6ec7812d6a9"
+    },
+    {
+      "id": "reject-sovereign-enabled-joint-profile",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-sovereign-enabled-joint-profile.json",
+      "document_sha256": "37e7f596c04882678ee7335f9b75ee51f4b127f62899c07806f94a5e6c065127"
+    },
+    {
+      "id": "reject-sovereign-enabled-joint-release-policy",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-sovereign-enabled-joint-release-policy.json",
+      "document_sha256": "5c0a64023faf7a7eac613657d42889208cac1ef749786d4e56498e1ba0d714b0"
+    },
+    {
+      "id": "reject-sovereign-enabled-non-quorum-profile",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-sovereign-enabled-non-quorum-profile.json",
+      "document_sha256": "06e7dc3b2b1ba0406a99f4db5810a6e4f906a9976a91f824defc6ebe5dd5945a"
+    },
+    {
+      "id": "reject-sovereign-enabled-non-quorum-release-policy",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-sovereign-enabled-non-quorum-release-policy.json",
+      "document_sha256": "1d1b865f19609ec6854aa6a8db35de321c5d6f51279478162885f3fdae0e49f3"
+    },
+    {
+      "id": "reject-sovereign-enabled-without-signer",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-sovereign-enabled-without-signer.json",
+      "document_sha256": "a4666786687c1054f13cfb24db59877139e11033e17b2230de21dd8d0b8c60b1"
+    },
+    {
+      "id": "reject-unknown-derivatives-policy",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-unknown-derivatives-policy.json",
+      "document_sha256": "048087e5df2e4b50101e02c2938c78ed2ce129684b113fc69a690de4f14a9230"
+    },
+    {
+      "id": "reject-unknown-nested-field",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-unknown-nested-field.json",
+      "document_sha256": "7acc7ddc1c79f323af375f19b71dfeff0706c5f1f28abc544986dd2c0b3a0e41"
+    },
+    {
+      "id": "reject-unknown-top-level-field",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-unknown-top-level-field.json",
+      "document_sha256": "7bc8a3b5eb7b54696c003bed9cfc30833f23ebb879636bdaa79d192a912d8db3"
+    },
+    {
+      "id": "reject-unsupported-hash-algorithm",
+      "level": "L1",
+      "kind": "manifest",
+      "path": "manifest/reject-unsupported-hash-algorithm.json",
+      "document_sha256": "992ec36930dd88434142aee4dd6808a033f8ee13c1758a1518416bf944a8a4b9"
+    },
+    {
+      "id": "accept-joint-builder-custodian-current-values",
+      "level": "L1",
+      "kind": "signature",
+      "path": "signature/accept-joint-builder-custodian-current-values.json",
+      "document_sha256": "d96289c0d147d1e1b178f2ca0d121b1a73fd4e01f8b1cf5fcf6930d0be508a71"
+    },
+    {
+      "id": "accept-joint-builder-custodian",
+      "level": "L1",
+      "kind": "signature",
+      "path": "signature/accept-joint-builder-custodian.json",
+      "document_sha256": "2f50bd6e6d059c9734253dcfee6578c77e02235d24ab9491b4dcbcddf666e36d"
+    },
+    {
+      "id": "accept-sovereign-quorum",
+      "level": "L1",
+      "kind": "signature",
+      "path": "signature/accept-sovereign-quorum.json",
+      "document_sha256": "7c8d7c32a3bbaeaa9dcb66af6f87dee3769c36930d493a309c9cf88525ee57ff"
+    },
+    {
+      "id": "reject-algorithm-mismatch",
+      "level": "L1",
+      "kind": "signature",
+      "path": "signature/reject-algorithm-mismatch.json",
+      "document_sha256": "23ba3352f7c6451d76ea59345ac05d57bf8092e4142cd3336815006dfc26a467"
+    },
+    {
+      "id": "reject-malformed-signature-encoding",
+      "level": "L1",
+      "kind": "signature",
+      "path": "signature/reject-malformed-signature-encoding.json",
+      "document_sha256": "8a77abee9bffb890f87f7c24e69d81f9f09051d9fa4529899a2389fbc3794c83"
+    },
+    {
+      "id": "reject-missing-custodian-role",
+      "level": "L1",
+      "kind": "signature",
+      "path": "signature/reject-missing-custodian-role.json",
+      "document_sha256": "6f00b2cda095621d593f79bba5698e30d627ab9535f33d44164cd5c95d05b41f"
+    },
+    {
+      "id": "reject-sovereign-signer-not-the-declared-one",
+      "level": "L1",
+      "kind": "signature",
+      "path": "signature/reject-sovereign-signer-not-the-declared-one.json",
+      "document_sha256": "7afe2e4b6233bc4fc9df5c548795dccad5564d4c572ede16e874b62cd1e319f8"
+    },
+    {
+      "id": "reject-tampered-after-signing",
+      "level": "L1",
+      "kind": "signature",
+      "path": "signature/reject-tampered-after-signing.json",
+      "document_sha256": "df6d02498ea097e1e58d166c78afa9f3912f9bd73cb98df036416ed419f3ea90"
+    },
+    {
+      "id": "reject-untrusted-key",
+      "level": "L1",
+      "kind": "signature",
+      "path": "signature/reject-untrusted-key.json",
+      "document_sha256": "371b913e28e0097f62f8b8a459ab93f24d1885a9da3b5ffe6f23da61d2ed92b2"
+    },
+    {
+      "id": "accept-snp-azure-attestation-key",
+      "level": "L2",
+      "kind": "vendor",
+      "path": "vendor/accept-snp-azure-attestation-key.json",
+      "document_sha256": "225b0a200d93567bf85bad72b2db973f5dc07feb3e90046c75c90c8c4d0f737a"
+    },
+    {
+      "id": "accept-tdx-gcp-seam15-nonce-digest",
+      "level": "L2",
+      "kind": "vendor",
+      "path": "vendor/accept-tdx-gcp-seam15-nonce-digest.json",
+      "document_sha256": "37ba52c61ea3a1418d937a33cb1f474ac4d0c0caa7c5e53ed14da59d40f19d58"
+    }
+  ]
+}

@@ -6,7 +6,15 @@ Published for review and comment, **not for production**. Publication of the ope
 
 - **Specification** (`SPEC.md` v0.16): four layers (manifest, attestation-gated release, runtime custody, derivative lineage), transparency log, guarantee-scope honesty (§3.6), a model-signing provenance interop (§3.9), and the open questions in §8.
 - **Manifest JSON Schema** (`schema/`), the machine-readable form of §3.1, **frozen at v1** and additive-only. One constraint (`derived_from` != `weights_hash`) is not expressible in JSON Schema and stays verifier-side, documented rather than glossed.
-- **Conformance suite** (`conformance/`): 95 language-neutral vectors plus a scoring contract, run by `wcm conformance`. **All four levels are vectored and every reportable error code is exercised** - L1 and L4 over documents, L2 over release scenarios plus genuine AMD SEV-SNP evidence, and L3 over runtime-custody scenarios. The runner prints its remaining limits on every run.
+- **Conformance suite** (`conformance/`): language-neutral vectors and a scoring contract, run by `wcm conformance`. Every reportable error code is exercised; the runner prints its remaining limits.
+
+<!-- BEGIN GENERATED WCM CONFORMANCE INVENTORY -->
+
+**104 portable conformance vectors** (38 at L1, 44 at L2, 12 at L3, 10 at L4).
+Counts describe fixtures, not successful test executions or live hardware coverage.
+
+<!-- END GENERATED WCM CONFORMANCE INVENTORY -->
+
 - **Threat model** (`THREAT-MODEL.md`): assets, TCB, adversaries, threats, residual risk.
 - **Python reference SDK** (`python/`, published on PyPI): the full protocol -
   - Layer 1 joint signing + verification (Ed25519, ML-DSA-65, and hybrid profiles)
@@ -24,14 +32,14 @@ Published for review and comment, **not for production**. Publication of the ope
 
 - **Cross-builder verification of the KBS image.** The image is bit-for-bit reproducible (base pinned by digest, fully hash-locked dependencies, normalized mtimes) and CI proves two `--no-cache` builds produce identical layers. What remains is confirming that across *independent* builders on different machines, which is a certification step rather than a CI one.
 - **Bare-metal `/dev/*-guest` provider validation** - the raw-ioctl SNP/TDX providers stay provisional until validated on a bare-metal host (cloud CVMs use the validated vTPM path).
-- **Complete vendor-format conformance coverage** - AMD SEV-SNP is represented by a genuine Azure capture with an attestation-key binding and staged AMD root. Intel TDX still needs a language-neutral vendor vector, and GPU-side cryptographic verification remains the same gap on the NVIDIA path.
+- **Complete vendor-format conformance coverage** - AMD SEV-SNP is represented by a genuine Azure capture with an attestation-key binding and staged AMD root. The corpus also contains an archived GCP Intel TDX quote with nonce-digest binding. Azure TDX vTPM coverage remains a separate task in [#216](https://github.com/agentrust-io/weight-custody-manifest/issues/216); GPU-side cryptographic verification is not yet represented by portable vendor vectors. These captures do not establish fresh hardware observation or complete platform appraisal.
 - **Path to 1.0** - finalize the remaining open questions (8.1 reconciliation window, multi-party co-governance). The manifest schema is frozen and its versioning policy is written (`schema/README.md`); what remains is the spec text catching up to it.
 - Community and design-partner feedback on the manifest schema and the sovereign profile.
 
 ## Later - 1.0 and standards
 
 - Resolve or bound the remaining open questions in §8 (the key-extraction half of 8.8 needs new silicon and is disclosed as a scoped limit, not a blocker on the spec).
-- Standards path: IETF SCITT (technical) and CoSAI (positioning), with WCM constructs mapped to SCITT roles (§3.4). The conformance suite third-party implementations are scored against covers all four levels (see **Now** above); the remaining gap is cryptographic quote verification, under **Next**.
+- Standards path: IETF SCITT (technical) and CoSAI (positioning), with WCM constructs mapped to SCITT roles (§3.4). The conformance suite third-party implementations are scored against covers all four levels (see **Now** above); the remaining vendor-platform coverage gaps are under **Next**.
 - Threshold and self-custody hardening promoted from preview to specified.
 - Additional language SDKs as the community grows.
 

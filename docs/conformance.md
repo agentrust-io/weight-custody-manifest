@@ -44,14 +44,27 @@ the corresponding conformance vector. See
 holds language-neutral JSON vectors and a scoring contract. Four levels are
 defined, matching the four protocol layers:
 
-| Level | Title | Vectors | Shape |
-| --- | --- | --- | --- |
-| L1 | Manifest and joint signature | 38 | documents |
-| L2 | Attestation-gated release | 44 | scenarios and vendor evidence |
-| L3 | Runtime custody | 12 | scenarios |
-| L4 | Derivative lineage | 10 | documents |
+<!-- BEGIN GENERATED WCM CONFORMANCE INVENTORY -->
 
-104 vectors. All four levels are vectored and every reportable error code is
+| Level | Title | Vectors | Vector kinds |
+| --- | --- | ---: | --- |
+| L1 | Manifest and joint signature | 38 | manifest, signature |
+| L2 | Attestation-gated release | 44 | gate, vendor |
+| L3 | Runtime custody | 12 | custody |
+| L4 | Derivative lineage | 10 | lineage |
+
+**Total: 104 portable vectors.**
+
+Corpus identity: `sha256:71b6661194587ef419e81a605575237047d0804e59e7d5e96962dc4c35c9a5e1`.
+
+Vendor-format fixture IDs (archived offline inputs):
+
+- `accept-snp-azure-attestation-key`
+- `accept-tdx-gcp-seam15-nonce-digest`
+
+<!-- END GENERATED WCM CONFORMANCE INVENTORY -->
+
+All four levels are vectored and every reportable error code is
 exercised by at least one vector, which a test enforces. L1 and L4 ask a question
 about a document. Most L2 vectors and every L3 vector ask what a system does over
 *time*, so they are ordered scenarios with an injected clock and named nonces; L2
@@ -67,6 +80,21 @@ leaving a green result to be over-read:
   transport-key binding or complete platform TCB/revocation appraisal.
 - **GPU-side cryptographic verification is not vectored.** The quote vectors cover
   the CPU quote; the NVIDIA device chain is covered by the SDK's H100 fixture.
+
+The archived GCP fixture `accept-tdx-gcp-seam15-nonce-digest` covers its
+nonce-digest binding. It does not fill the separate Azure TDX vTPM task
+[#216](https://github.com/agentrust-io/weight-custody-manifest/issues/216).
+L3 uses injected clocks; neither this inventory nor an offline pass establishes
+trusted hardware time, restart/rollback protection or live key erasure.
+
+The counts and vendor IDs above are generated from `conformance/vectors/`.
+`conformance/inventory.json` records every vector ID, level, kind and normalized
+JSON content digest. Its versioned corpus identity is a documentation drift
+identifier, not a WCM signing preimage or a verification verdict. Optional
+interop/profile fixtures outside `vectors/` are excluded from L1-L4 counts.
+Run `python tools/check_conformance_inventory.py --write` from a source checkout
+after changing the corpus; CI runs `--check`. Install the development
+requirements first. Human-authored scope descriptions still require review.
 
 Running it (the first command tests this SDK itself; the last one scores another
 implementation's results):

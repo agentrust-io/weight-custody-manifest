@@ -17,7 +17,7 @@ that can prove, through a hardware check called attestation, that it is the
 approved one. WCM is an open, pre-1.0 specification with a reference SDK you can
 run today ([the terms, in plain English](https://agentrust-io.com/#plain-terms)).
 
-[Run the 104 conformance vectors](#try-it){ .md-button .md-button--primary }
+[Run the conformance suite](#try-it){ .md-button .md-button--primary }
 [What this proves, and what it does not](limitations.md){ .md-button }
 
 !!! tip "TL;DR"
@@ -136,10 +136,16 @@ reference test suite does not give a deployment an attacker-resistance rating.
 
 ## What is checked today
 
-The reference implementation ships **104 portable conformance vectors**: 38 at L1,
-44 at L2, 12 at L3, and 10 at L4. A conformance vector is a test case written as a
-JSON file, so any implementation in any language can run it. Run them yourself
-with `wcm conformance`.
+<!-- BEGIN GENERATED WCM CONFORMANCE INVENTORY -->
+
+**104 portable conformance vectors** (38 at L1, 44 at L2, 12 at L3, 10 at L4).
+Counts describe fixtures, not successful test executions or live hardware coverage.
+
+<!-- END GENERATED WCM CONFORMANCE INVENTORY -->
+
+A conformance vector is a test case written as a JSON file, so any implementation
+in any language can run it. Run the current corpus yourself with `wcm conformance`,
+and see the [conformance inventory](conformance.md) for its coverage and limits.
 
 This is the reference implementation testing itself, not independent
 certification and not a test on real deployment hardware. L2 vendor vectors replay
