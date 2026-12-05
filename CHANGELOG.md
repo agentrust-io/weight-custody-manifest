@@ -35,6 +35,12 @@ the command requires neither network access nor optional model-signing packages.
 default, consistent with existing file and nested-link handling. Explicit SDK
 `follow_symlinks=True` remains available.
 
+**Added, interoperability.** A test-only native Go reader opens the frozen
+hybrid-envelope corpus using Go's standard-library cryptography, independently
+checks the receiver descriptor and reports each expected refusal without plaintext.
+CI pins the compiler and checks the standalone binary without Python or network.
+No production transport, mandatory conformance level or certification changes.
+
 ## 0.34.0 - 2026-12-05
 
 Changes since 0.33.1. The manifest schema remains v1. Both new capabilities

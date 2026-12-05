@@ -212,9 +212,22 @@ Use the corpus from the same pinned checkout or release as the implementation.
 The wheel includes identical bytes at `wcm/_conformance/interop/hybrid-seal-v1.json`.
 The receiver's published private bytes must never protect a real key or share.
 These opening fixtures are a small interoperability corpus, not exhaustive
-parser coverage, a second-language implementation, or FIPS validation. Sender
+parser coverage or FIPS validation. Sender
 authorization, replay and expiry are separate checks. The ordinary L1-L4
 conformance score is unchanged.
+
+### Independent native receiver
+
+The [Go reader](https://github.com/agentrust-io/weight-custody-manifest/tree/main/conformance/interop/go-hybrid)
+opens the same ten frozen cases using Go's native ML-KEM, X25519, SHA3 and AES-GCM
+implementations, with no Python/WCM crypto imports or third-party Go modules.
+It derives and checks the published descriptor, requires exact recovered bytes,
+and reports each accepted/refused case without printing plaintext. CI pins Go
+1.27.4 and runs the static reader in a Python-free, network-disabled container.
+
+This adds a second-language receiver check for this corpus, not protocol security
+review, a sender implementation or production qualification. See its README for
+exit statuses, malformed-input checks, test bounds and offline reproduction.
 
 ```sh
 python -m pip install --require-hashes -r requirements/dev.txt

@@ -1,0 +1,57 @@
+name: hybrid-interop
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "conformance/interop/**"
+      - ".github/workflows/hybrid-interop.yml"
+  pull_request:
+    paths:
+      - "conformance/interop/**"
+      - ".github/workflows/hybrid-interop.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  native-reader:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GOTOOLCHAIN: local
+      GOPROXY: "off"
+      GOSUMDB: "off"
+      GOMAXPROCS: "2"
+    defaults:
+      run:
+        working-directory: conformance/interop/go-hybrid
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the pinned Go compiler from its official archive
+        shell: bash
+        run: |
+          curl --fail --location --proto '=https' --tlsv1.2 \
+            https://go.dev/dl/go1.27.4.linux-amd64.tar.gz \
+            --output "$RUNNER_TEMP/go.tar.gz"
+          printf '%s  %s\n' \
+            7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840 \
+            "$RUNNER_TEMP/go.tar.gz" | sha256sum --check -
+          mkdir "$RUNNER_TEMP/wcm-go"
+          tar -xzf "$RUNNER_TEMP/go.tar.gz" -C "$RUNNER_TEMP/wcm-go"
+          echo "$RUNNER_TEMP/wcm-go/go/bin" >> "$GITHUB_PATH"
+      - name: Check formatting, native tests and static analysis
+        run: |
+          go version
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test -race -count=1 ./...
+          go test -run='^$' -fuzz=FuzzCorpus -fuzztime=10s -parallel=2
+      - name: Run frozen vectors with no Python runtime or network
+        run: |
+          mkdir "$RUNNER_TEMP/wcm-reader"
+          CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/wcm-reader/reader" .
+          cp ../hybrid-seal-v1.json Dockerfile "$RUNNER_TEMP/wcm-reader/"
+          docker build --pull=false --network=none --tag wcm-hybrid-reader "$RUNNER_TEMP/wcm-reader"
+          docker run --rm --network=none --read-only --cap-drop=ALL \
+            --security-opt=no-new-privileges --memory=128m --cpus=1 wcm-hybrid-reader

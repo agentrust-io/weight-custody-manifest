@@ -32,7 +32,8 @@ _ARTIFACTS = {
     "schema/wcm-manifest-v1.schema.json": "wcm/_schema/wcm-manifest-v1.schema.json",
     "schema/wcm-vendor-vector-v1.schema.json": "wcm/_schema/wcm-vendor-vector-v1.schema.json",
     "conformance/vectors": "wcm/_conformance/vectors",
-    "conformance/interop": "wcm/_conformance/interop",
+    # Native interoperability test programs remain source-only; ship the corpus.
+    "conformance/interop/hybrid-seal-v1.json": "wcm/_conformance/interop/hybrid-seal-v1.json",
     "conformance/profiles/artifact-digest-v1": "wcm/_conformance/profiles/artifact-digest-v1",
     # The root store travels with the vectors. A vendor vector names its root
     # and the runner resolves it, so an installed package without the suite's
