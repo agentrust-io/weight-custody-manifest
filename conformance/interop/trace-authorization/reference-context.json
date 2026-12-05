@@ -1,0 +1,15 @@
+{
+  "profile": "wcm-renewal-reference-null-omission-v1",
+  "iat": "2026-12-02T00:00:00Z",
+  "model": {
+    "weights_digest": "sha256:4a1c9b024a1c9b024a1c9b024a1c9b024a1c9b024a1c9b024a1c9b024a1c9b02"
+  },
+  "references": [
+    {
+      "rel": "authorized-intent",
+      "id": "sha256:4ac97d71c0ddfc9f5e61f2969a2b10c5c1fc3d16bf064966cd2a01614e75dff0",
+      "digest": "sha256:932afc64040165d78dd6536848f18acd7ccbb98d2fc63c6364a1ac5fa09a2071",
+      "resolver": "original-synthetic-offline-fixture"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "cpu": {
+    "platform": "amd-sev-snp",
+    "assurance_tier": "hardware-attested",
+    "serving_image_measurement": "sha256:1717171717171717171717171717171717171717171717171717171717171717",
+    "nonce_echo": "4242424242424242424242424242424242424242424242424242424242424242",
+    "attestation_key_id": "vcek-mock-0001",
+    "attestation_key_cache_age_seconds": 0
+  }
+}

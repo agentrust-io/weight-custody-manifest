@@ -1,0 +1,6 @@
+{
+  "kind": "wcm-synthetic-event-time-v1",
+  "runtime_record_hash": "sha256:4650e6b4ba7c91a75ae650f5abe0e8561f436f53f1ea37ce30604387ae48319a",
+  "event_time": "2026-12-01T00:00:10Z",
+  "signature_b64url": "8aynvRCEQ6FLCg8_YaehswGzAKoN_J--PkRlhtni_Ub2gQoEijKb3HHRuNu74Sh2-9c2xoGl_uq9STK8cFO5Aw"
+}

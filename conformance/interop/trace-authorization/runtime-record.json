@@ -1,0 +1,14 @@
+{
+  "kind": "wcm-runtime-record/v1",
+  "algorithm": "Ed25519",
+  "sequence": 0,
+  "event": "lease_started",
+  "occurred_at": "2026-12-01T00:00:10Z",
+  "weights_hash": "sha256:4a1c9b024a1c9b024a1c9b024a1c9b024a1c9b024a1c9b024a1c9b024a1c9b02",
+  "manifest_hash": "sha256:405e1cc4d347c55e60a57ca800fb8de291b427337c4d62384465cd84cdd92d5f",
+  "lease_id": "synthetic-lease",
+  "previous_record_hash": null,
+  "detail": {},
+  "public_key_b64url": "dT-_7t_sI1JLVaJe0ebfKXZCSNqj9I7ICLRwVfdnq8E",
+  "signature_b64url": "1RGNQZvhkZOMvKEDQGeyYtsr4c9mpxGeV8dPvN3sIm3rM8v00POKa8KU01-p__sFaVM9Hpmz8y_qOGIPuwojCA"
+}

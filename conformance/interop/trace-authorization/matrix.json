@@ -1,0 +1,69 @@
+{
+  "profile": "wcm-renewal-reference-null-omission-v1",
+  "wcm_base": "9a09f4e",
+  "trace_revision": "516fae0709642ea09a0b1f299f8a75f7fb5dc358",
+  "bridge_revision": "971fca3ba844700c96e754fc17c5bad9f5477d67",
+  "source_checked": "2026-12-04",
+  "cases": [
+    {
+      "id": "same-subject",
+      "expected_link": "verified",
+      "time_evidence": "time-evidence.json",
+      "expected_time": "within-window"
+    },
+    {
+      "id": "issue-time-only",
+      "expected_link": "verified",
+      "expected_time": "unestablished"
+    },
+    {
+      "id": "different-model",
+      "weights_hash": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+      "expected_link": "model-digest-mismatch",
+      "expected_time": "unestablished"
+    },
+    {
+      "id": "different-reference",
+      "reference_digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+      "expected_link": "reference-digest-mismatch",
+      "expected_time": "unestablished"
+    },
+    {
+      "id": "untrusted-issuer",
+      "authorizer": "dT-_7t_sI1JLVaJe0ebfKXZCSNqj9I7ICLRwVfdnq8E",
+      "expected_link": "untrusted-issuer",
+      "expected_time": "unestablished"
+    },
+    {
+      "id": "wrong-id",
+      "reference_id": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+      "expected_link": "reference-id-mismatch",
+      "expected_time": "unestablished"
+    },
+    {
+      "id": "outside-window",
+      "time_evidence": "expired-time.json",
+      "expected_link": "verified",
+      "expected_time": "outside-window"
+    },
+    {
+      "id": "null-retained-digest",
+      "reference_digest": "sha256:48db481b13cec9db63d21175f9b1d89c3b81ff991de937cf2cc138608b7a6dc6",
+      "expected_link": "reference-digest-mismatch",
+      "expected_time": "unestablished"
+    },
+    {
+      "id": "denied",
+      "decision": "denial.json",
+      "reference_from_decision": true,
+      "expected_link": "not-a-release",
+      "expected_time": "unestablished"
+    },
+    {
+      "id": "missing",
+      "decision": "missing.json",
+      "expected_link": "unresolved",
+      "expected_time": "unestablished"
+    }
+  ]
+}
