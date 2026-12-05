@@ -16,6 +16,12 @@ versioned corpus inventory from the checked-out vectors. CI detects stale
 coverage tables. Captured GCP TDX replay remains separate from Azure TDX, GPU
 vendor vectors and trusted-time qualification.
 
+**Added, interoperability.** Publish fixed opening vectors for the experimental
+ML-KEM-768 + X25519 envelope: two accepted payloads and eight refusal cases,
+including truncated encodings and altered key-establishment data. The corpus
+ships with the SDK and is checked against a separate primitive-level receiver.
+It adds no protocol changes, hardware evidence, or mandatory conformance tier.
+
 ## 0.34.0 - 2026-12-05
 
 Changes since 0.33.1. The manifest schema remains v1. Both new capabilities

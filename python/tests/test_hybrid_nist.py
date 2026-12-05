@@ -16,6 +16,7 @@ from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 import wcm.hybrid_seal as hs
+from wcm.conformance import vectors_dir
 from wcm import (
     HybridTransportPrivateKey, SealError, generate_hybrid_transport_keypair,
     open_hybrid_sealed, seal_to_hybrid_public_key,
@@ -24,6 +25,9 @@ from wcm import (
 VECTORS = json.loads(
     (Path(__file__).parent / "fixtures/mlkem768-nist-keygen.json").read_text()
 )["vectors"]
+OPEN_VECTORS = json.loads(
+    (vectors_dir().parent / "interop/hybrid-seal-v1.json").read_text(encoding="utf-8")
+)
 
 
 @pytest.mark.parametrize("vector", VECTORS, ids=lambda v: str(v["tcId"]))
@@ -142,3 +146,75 @@ def test_private_import_backend_failure(monkeypatch):
     monkeypatch.setattr(mlkem, "MLKEM768PrivateKey", Unavailable)
     with pytest.raises(SealError, match="unavailable"):
         HybridTransportPrivateKey(b"WCMK\x02" + bytes(96))
+
+
+def test_portable_hybrid_corpus_is_unambiguous():
+    cases = OPEN_VECTORS["cases"]
+    ids = [case["id"] for case in cases]
+    assert len(ids) == len(set(ids)) == 10
+    assert sum(case["expected_plaintext_hex"] is not None for case in cases) == 2
+    assert sum(case["expected_plaintext_hex"] is None for case in cases) == 8
+    for value in (OPEN_VECTORS["public_test_receiver_hex"], OPEN_VECTORS["descriptor_hex"]):
+        assert bytes.fromhex(value).hex() == value
+    for case in cases:
+        assert set(case) == {"id", "aad_hex", "envelope_hex", "expected_plaintext_hex"}
+        assert isinstance(case["id"], str) and case["id"].strip() == case["id"]
+        for key in ("aad_hex", "envelope_hex", "expected_plaintext_hex"):
+            value = case[key]
+            if value is not None:
+                assert bytes.fromhex(value).hex() == value
+
+
+def test_portable_hybrid_refusals_match_documented_changes():
+    cases = {case["id"]: case for case in OPEN_VECTORS["cases"]}
+    base = bytes.fromhex(cases["binary-share"]["envelope_hex"])
+    empty = bytes.fromhex(cases["empty-payload-and-aad"]["envelope_hex"])
+    changed_tag = base[:-1] + bytes([base[-1] ^ 1])
+    changed_kem = base[:5] + bytes([base[5] ^ 1]) + base[6:]
+    expected = {
+        "wrong-associated-data": base,
+        "unsupported-envelope-version": base[:4] + b"\xff" + base[5:],
+        "changed-authentication-tag": changed_tag,
+        "truncated-prefix": base[:4],
+        "truncated-encapsulation": base[:1124],
+        "truncated-empty-payload-tag": empty[:-1],
+        "low-order-x25519-ephemeral": base[:1093] + bytes(32) + base[1125:],
+        "changed-mlkem-ciphertext": changed_kem,
+    }
+    assert cases["wrong-associated-data"]["aad_hex"] != cases["binary-share"]["aad_hex"]
+    for name, blob in expected.items():
+        assert cases[name]["envelope_hex"] == blob.hex()
+        assert cases[name]["expected_plaintext_hex"] is None
+
+
+def test_portable_hybrid_corpus_profile_and_descriptor():
+    assert OPEN_VECTORS["format"] == "wcm/hybrid-envelope-open-v1"
+    assert OPEN_VECTORS["profile"] == hs.HYBRID_TRANSPORT_PROFILE
+    receiver = HybridTransportPrivateKey(bytes.fromhex(OPEN_VECTORS["public_test_receiver_hex"]))
+    assert receiver.public_key_hex() == OPEN_VECTORS["descriptor_hex"]
+
+
+@pytest.mark.parametrize("case", OPEN_VECTORS["cases"], ids=lambda case: case["id"])
+def test_portable_hybrid_open(case):
+    encoded = bytes.fromhex(OPEN_VECTORS["public_test_receiver_hex"])
+    receiver = HybridTransportPrivateKey(encoded)
+    blob = bytes.fromhex(case["envelope_hex"])
+    aad = bytes.fromhex(case["aad_hex"])
+    expected = case["expected_plaintext_hex"]
+    if expected is None:
+        with pytest.raises(SealError):
+            open_hybrid_sealed(blob, receiver, aad)
+        return
+
+    assert open_hybrid_sealed(blob, receiver, aad).hex() == expected
+    # Check the saved wire bytes against the primitive-level reference receiver
+    # as well, without using the SDK's KDF or envelope parsing.
+    descriptor = bytes.fromhex(OPEN_VECTORS["descriptor_hex"])
+    mlkem = MLKEM768PrivateKey.from_seed_bytes(encoded[5:69])
+    x25519 = X25519PrivateKey.from_private_bytes(encoded[69:])
+    encapsulation = blob[5:1125]
+    ss_m = mlkem.decapsulate(encapsulation[:1088])
+    ss_x = x25519.exchange(X25519PublicKey.from_public_bytes(encapsulation[1088:]))
+    key = reference_key(ss_m, ss_x, descriptor, encapsulation)
+    clear = AESGCM(key).decrypt(blob[1125:1137], blob[1137:], blob[:1137] + descriptor + aad)
+    assert clear.hex() == expected

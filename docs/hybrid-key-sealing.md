@@ -187,6 +187,35 @@ reference SDK should not claim certification for either route without evidence.
 
 ## Reproduction and remaining checks
 
+### Portable envelope-opening vectors
+
+[Read the public test corpus](https://github.com/agentrust-io/weight-custody-manifest/blob/main/conformance/interop/hybrid-seal-v1.json)
+to check a receiver implementation without generating random test inputs.
+Decode each `*_hex` field as bytes. `public_test_receiver_hex` is a deliberately
+published synthetic private encoding shared by all cases. Derive its public
+descriptor and compare with `descriptor_hex`. For each case, open
+`envelope_hex` with `aad_hex` as caller-supplied associated data. Return the
+exact plaintext indicated by `expected_plaintext_hex`: an empty string means
+successful decryption of zero bytes, and JSON `null` requires refusal with no
+plaintext.
+
+The recipient uses the ML-KEM seed bytes 0 through 63 and X25519 private bytes
+0 through 31. A primitive-level sender using the wire format above produced
+the two accepted envelopes with fresh encapsulations, ephemeral X25519 keys
+and nonces. The ten cases contain two accepted envelopes and eight refusals:
+wrong caller context, an unsupported version, a changed authentication tag,
+three truncations, a low-order X25519 ephemeral key and a changed ML-KEM
+ciphertext. The Python tests check each verdict and cross-check both accepted
+envelopes using the direct SHA3-256 derivation without the SDK parser or KDF.
+
+Use the corpus from the same pinned checkout or release as the implementation.
+The wheel includes identical bytes at `wcm/_conformance/interop/hybrid-seal-v1.json`.
+The receiver's published private bytes must never protect a real key or share.
+These opening fixtures are a small interoperability corpus, not exhaustive
+parser coverage, a second-language implementation, or FIPS validation. Sender
+authorization, replay and expiry are separate checks. The ordinary L1-L4
+conformance score is unchanged.
+
 ```sh
 python -m pip install --require-hashes -r requirements/dev.txt
 python -m pip install --require-hashes -r python/docker/requirements-build.lock
