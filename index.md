@@ -8,13 +8,13 @@ When a company hands its AI model to a customer to run on the customer's own mac
 
 TL;DR
 
-The reference SDK ([weight-custody-manifest](https://pypi.org/project/weight-custody-manifest/) 0.33.0, Apache-2.0) runs its test cases on an ordinary laptop with no GPU or cloud account, and checks hardware reports captured on real AMD SEV-SNP, Intel TDX and NVIDIA H100 machines. Against someone who physically owns the machine, WCM gives you a record and a way to hold them to account, not cryptographic custody, because published attacks on the memory bus defeat today's confidential-computing chips.
+The reference SDK ([weight-custody-manifest](https://pypi.org/project/weight-custody-manifest/) 0.34.0 release preparation, Apache-2.0) runs its test cases on an ordinary laptop with no GPU or cloud account, and checks hardware reports captured on real AMD SEV-SNP, Intel TDX and NVIDIA H100 machines. Against someone who physically owns the machine, WCM gives you a record and a way to hold them to account, not cryptographic custody, because published attacks on the memory bus defeat today's confidential-computing chips.
 
 - **Run it**
 
   ______________________________________________________________________
 
-  `wcm conformance` runs every test level on your own computer. One test uses a genuine AMD hardware report; Intel and GPU vendor tests are still to come.
+  `wcm conformance` runs every test level on your own computer. Vendor vectors replay captured AMD SEV-SNP and Intel TDX evidence; GPU signature checks are covered separately by the SDK's H100 fixture.
 
   [Try it](#try-it)
 
@@ -45,6 +45,10 @@ The reference SDK ([weight-custody-manifest](https://pypi.org/project/weight-cus
 Pre-1.0, design under review
 
 This is a design under review, not a production standard. Do not rely on it for production.
+
+## SDK 0.34.0 release preparation
+
+The proposed release adds opt-in [hybrid key/share sealing](https://wcm.agentrust-io.com/hybrid-key-sealing/index.md) and [loaded-model integrity checks](https://wcm.agentrust-io.com/model-memory-integrity/index.md), alongside stricter input validation and image trust-store hardening. Review the [release summary and upgrade notes](https://wcm.agentrust-io.com/changelog/#sdk-0340-release-preparation) before upgrading. The manifest schema and default X25519 transport are unchanged.
 
 ## The trust direction
 
@@ -80,7 +84,7 @@ The [RAND weight-security report](https://www.rand.org/pubs/research_reports/RRA
 
 The reference implementation ships **104 portable conformance vectors**: 38 at L1, 44 at L2, 12 at L3, and 10 at L4. A conformance vector is a test case written as a JSON file, so any implementation in any language can run it. Run them yourself with `wcm conformance`.
 
-This is the reference implementation testing itself, not independent certification and not a test on real deployment hardware. One L2 vector checks a genuine AMD SEV-SNP hardware report against AMD's published root certificate; Intel vendor evidence and GPU signature checks are not yet covered, and the runner prints those limits. See [Schema and conformance](https://wcm.agentrust-io.com/conformance/index.md).
+This is the reference implementation testing itself, not independent certification and not a test on real deployment hardware. L2 vendor vectors replay captured AMD SEV-SNP and Intel TDX evidence against independently staged vendor roots. They do not establish fresh hardware observation, transport-key binding or complete platform TCB/revocation appraisal. GPU-side cryptographic verification is not vectored; the SDK's H100 fixture covers the NVIDIA device chain separately. See [Schema and conformance](https://wcm.agentrust-io.com/conformance/index.md).
 
 ## Try it
 
@@ -132,4 +136,4 @@ Open an issue or a discussion on [github.com/agentrust-io/weight-custody-manifes
 
 The specification, schema, test suite, reference SDK, threat model, and reference key-release service are free to use under Apache-2.0. Vendors may build compatible hosted services and protected-runtime products. Public availability does not establish production readiness.
 
-**Status:** pre-1.0 · SDK 0.33.0 · Apache-2.0 · SCITT and CoSAI standards path on the [roadmap](https://wcm.agentrust-io.com/roadmap/index.md) · AgenTrust is an independent open-source project. No company funds, owns or directs it; contributions are voluntary.
+**Status:** pre-1.0 · SDK 0.34.0 (unreleased) · Apache-2.0 · SCITT and CoSAI standards path on the [roadmap](https://wcm.agentrust-io.com/roadmap/index.md) · AgenTrust is an independent open-source project. No company funds, owns or directs it; contributions are voluntary.

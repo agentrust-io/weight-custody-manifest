@@ -2,7 +2,7 @@
 
 > An open, pre-1.0 specification for releasing model weights only to an attested runtime, with the guarantee boundary stated plainly
 
-Weight Custody Manifest (WCM) is an open, pre-1.0 specification for releasing model weights only to an approved, attested runtime. A signed manifest binds encrypted weights to a release policy, and a key broker releases the decryption key only to a workload whose attestation matches it. The reference SDK is Apache-2.0 and runs 97 portable conformance vectors offline, which are a self-test and not certification. Against an operator who physically owns the hardware, WCM offers accountability, not cryptographic custody. WCM is part of AgenTrust, open specifications for verifiable AI: https://agentrust-io.com
+Weight Custody Manifest (WCM) is an open, pre-1.0 specification for releasing model weights only to an approved, attested runtime. A signed manifest binds encrypted weights to a release policy, and a key broker releases the decryption key only to a workload whose attestation matches it. The reference SDK is Apache-2.0 and runs 104 portable conformance vectors offline, which are a self-test and not certification. Against an operator who physically owns the hardware, WCM offers accountability, not cryptographic custody. WCM is part of AgenTrust, open specifications for verifiable AI: https://agentrust-io.com
 
 ## Get started
 
@@ -23,6 +23,8 @@ Weight Custody Manifest (WCM) is an open, pre-1.0 specification for releasing mo
 
 - [Reference KBS image](https://wcm.agentrust-io.com/reference-kbs/index.md)
 - [Protected-runtime evidence](https://wcm.agentrust-io.com/protected-runtime-evidence/index.md)
+- [Experimental hybrid key/share sealing](https://wcm.agentrust-io.com/hybrid-key-sealing/index.md)
+- [Experimental loaded-model integrity](https://wcm.agentrust-io.com/model-memory-integrity/index.md)
 
 ## Project
 
