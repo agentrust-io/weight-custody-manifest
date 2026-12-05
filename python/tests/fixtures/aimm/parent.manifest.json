@@ -1,0 +1,127 @@
+{
+  "manifest_version": "0.1",
+  "weights_hash": "sha256:62d7e4abd1fe533c84deaa3152ce44a510e01582be6dd8a3d919aa144e335fa9",
+  "builder": {
+    "identity": "aimm-example-builder",
+    "signing_key": "ed25519:builder-key-placeholder"
+  },
+  "release_terms": {
+    "license": "customer-deployment-agreement-ref:CDA-2026-0091",
+    "permitted_derivatives": "fine-tune-only, no re-export of base weights",
+    "permitted_environments": [
+      "example-attested-enclave"
+    ],
+    "jurisdiction_restriction": "US, EU",
+    "derivatives": "fine-tune-only"
+  },
+  "release_policy": {
+    "required_assurance_tier": "hardware-attested",
+    "physical_hardening": "not-required",
+    "trusted_time_source": "secure-tsc",
+    "memory_fingerprint_challenge": "not-required",
+    "required_hw_platform": [
+      "amd-sev-snp",
+      "nvidia-cc-gpu"
+    ],
+    "required_gpu_measurement": {
+      "rim_pin": "nvidia-rim:driver+vbios golden measurement id",
+      "note": "GPU attestation report is a separate evidence chain from the CVM report; verify both plus the serving-image measurement, bound by a nonce echo (SPEC 3.2)"
+    },
+    "tenancy": "shared",
+    "required_serving_image": {
+      "signer": "ed25519:builder-key-placeholder",
+      "release_rule": "prefer-current: refuse a retiring image when a current one is available; require signed/attested time for retire_after, never the host clock",
+      "accepted_measurements": [
+        {
+          "measurement": "sha256:5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d",
+          "status": "current"
+        },
+        {
+          "measurement": "sha256:6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e",
+          "status": "retiring",
+          "retire_after": "2026-07-16T00:00:00Z"
+        },
+        {
+          "measurement": "sha256:70af70af70af70af70af70af70af70af70af70af70af70af70af70af70af70af",
+          "status": "revoked"
+        }
+      ],
+      "note": "key decrypts only under a builder-signed serving stack whose measurement is current or retiring; status:revoked hard-fails immediately"
+    },
+    "key_release_mode": "attestation-gated",
+    "replay_protection": "kbs-nonce-required",
+    "attestation_revocation_check": "live-per-release, max-cache-age: short-window",
+    "revocation_authority": "builder-and-custodian-joint",
+    "sovereign_profile": {
+      "enabled": false,
+      "revocation_authority": "quorum",
+      "note": "when enabled, no single party (builder included) can revoke or dark the model unilaterally"
+    }
+  },
+  "custody": {
+    "custodian": "aimm-example-custodian",
+    "custodian_type": "custodian-hosted",
+    "kbs_image": {
+      "measurement": "sha256:abcd1234abcd1234abcd1234abcd1234abcd1234abcd1234abcd1234abcd1234",
+      "signer": "ed25519:custodian-key-placeholder",
+      "note": "the key release service runs in an attested enclave in every profile, operator-hosted included"
+    },
+    "enclave_id": "did:example:enclave-04",
+    "attestation_cadence": "24h",
+    "kbs_attestation_cadence": "24h"
+  },
+  "base_confidentiality": "confidential",
+  "deployment_model": "builder-to-customer",
+  "provenance": {
+    "model_signing": {
+      "method": "openssf-model-signing",
+      "signed_digest": "sha256:952dddb7132b3409e7b66c890e0a059f60add0bf99eff230d8fe7bc765961ba0"
+    }
+  },
+  "signatures": [
+    {
+      "role": "builder",
+      "signer": "aimm-example-builder",
+      "algorithm": "Ed25519",
+      "key_id": "47054d58ff04346ea144e0028a9daec713c85a0d01a5c988d953f50a6a508c69",
+      "key_type": "software",
+      "signed_at": "2026-12-01T00:00:00Z",
+      "signature_value": "AaGeX8MGts8K2UjoV-v30jzI318L4L7TzIsqOiWLtt_iZGoMarJjWCrHminNlpO93yHbAFf76YWhzChcf95JAQ",
+      "signed_fields": [
+        "manifest_version",
+        "weights_hash",
+        "builder",
+        "release_terms",
+        "release_policy",
+        "custody",
+        "base_confidentiality",
+        "deployment_model",
+        "derived_from",
+        "rights_holder",
+        "provenance"
+      ]
+    },
+    {
+      "role": "custodian",
+      "signer": "aimm-example-custodian",
+      "algorithm": "Ed25519",
+      "key_id": "beff3d457c5037145c1903288a8010e96c662b96d8a976478241871158471e85",
+      "key_type": "software",
+      "signed_at": "2026-12-01T00:00:00Z",
+      "signature_value": "ldXTHcJRbI_lKKxUDAQtIYelU5nwYYqADDu_ruTRJI3eDQJNnveQhgUnxfPHgPAvBfTelSxhPOILABleqWYtBQ",
+      "signed_fields": [
+        "manifest_version",
+        "weights_hash",
+        "builder",
+        "release_terms",
+        "release_policy",
+        "custody",
+        "base_confidentiality",
+        "deployment_model",
+        "derived_from",
+        "rights_holder",
+        "provenance"
+      ]
+    }
+  ]
+}

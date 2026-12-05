@@ -1,0 +1,9 @@
+{
+  "kind": "wcm-synthetic-deployment-appraisal-v1",
+  "subject": "sha256:38e5f6dcea348e5d63e9de0cd520db5d3e74d88c96187fe416703cd7c5c912cb",
+  "criterion": "toy-offline-review-v1",
+  "outcome": "pass",
+  "issued_at": "2026-12-01T00:00:00Z",
+  "expires_at": "2026-12-03T00:00:00Z",
+  "signature": "B3sUQQ51Vol5UgdvMrTKhcQ_IIsBsVpXPgxAUqPbs0PYmYbXcgQbEpzy-5KAyZV9bkE_de22LdXgbJVcRkZ4Dg"
+}

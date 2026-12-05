@@ -1,0 +1,41 @@
+{
+  "fixture_time": "2026-12-02T00:00:00Z",
+  "rows": [
+    {
+      "practice": "5.1 Basic Artifact Integrity",
+      "result": "verified",
+      "artifact": "child.bin",
+      "verifier": "verify_manifest + verify_provenance + raw SHA-256",
+      "scope": "exact released child bytes and pinned signers",
+      "source": "https://www.coalitionforsecureai.org/wp-content/uploads/2026/10/aimm-artifact-integrity-maturity-model.pdf",
+      "source_version": "1.0, 2026-09-07",
+      "evidence_class": "offline replay",
+      "retained": true
+    },
+    {
+      "practice": "5.2 Provenance and Lineage",
+      "result": "verified",
+      "artifact": "child.manifest.json",
+      "verifier": "verify_lineage after signature and artifact checks",
+      "scope": "signed parent-child relation; transformation not reproduced",
+      "source": "https://www.coalitionforsecureai.org/wp-content/uploads/2026/10/aimm-artifact-integrity-maturity-model.pdf",
+      "source_version": "1.0, 2026-09-07",
+      "evidence_class": "offline replay",
+      "retained": true
+    },
+    {
+      "practice": "5.3 Structured Attestations for Policy Automation",
+      "result": "satisfied-simulation",
+      "artifact": "appraisal.json",
+      "verifier": "local synthetic appraisal policy",
+      "scope": "toy criterion, subject, pinned appraisal signer and fixed replay time",
+      "source": "https://www.coalitionforsecureai.org/wp-content/uploads/2026/10/aimm-artifact-integrity-maturity-model.pdf",
+      "source_version": "1.0, 2026-09-07",
+      "evidence_class": "offline replay",
+      "retained": true
+    }
+  ],
+  "deployment_grant": false,
+  "behavioral_safety": "unevaluated",
+  "organization_maturity": "unassessed"
+}
