@@ -1,0 +1,61 @@
+name: lineage-interop
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "conformance/examples/go-lineage/**"
+      - "conformance/vectors/lineage/**"
+      - ".github/workflows/lineage-interop.yml"
+  pull_request:
+    paths:
+      - "conformance/examples/go-lineage/**"
+      - "conformance/vectors/lineage/**"
+      - ".github/workflows/lineage-interop.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  native-reader:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GOTOOLCHAIN: local
+      GOPROXY: "off"
+      GOSUMDB: "off"
+      GOMAXPROCS: "2"
+    defaults:
+      run:
+        working-directory: conformance/examples/go-lineage
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the pinned Go compiler from its official archive
+        shell: bash
+        run: |
+          curl --fail --location --proto '=https' --tlsv1.2 \
+            https://go.dev/dl/go1.27.4.linux-amd64.tar.gz \
+            --output "$RUNNER_TEMP/go.tar.gz"
+          printf '%s  %s\n' \
+            7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840 \
+            "$RUNNER_TEMP/go.tar.gz" | sha256sum --check -
+          mkdir "$RUNNER_TEMP/wcm-go"
+          tar -xzf "$RUNNER_TEMP/go.tar.gz" -C "$RUNNER_TEMP/wcm-go"
+          echo "$RUNNER_TEMP/wcm-go/go/bin" >> "$GITHUB_PATH"
+      - name: Check formatting, native tests and static analysis
+        run: |
+          go version
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test -race -count=1 ./...
+      - name: Run the independent vector reader
+        run: go run . ../../vectors/lineage > "$RUNNER_TEMP/lineage-results.json"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Score independent output against the portable contract
+        working-directory: python
+        run: |
+          python -m pip install --require-hashes -r ../requirements/dev.txt
+          python -m pip install --no-deps -e .
+          wcm conformance --level L4 --results "$RUNNER_TEMP/lineage-results.json"
