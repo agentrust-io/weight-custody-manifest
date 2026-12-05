@@ -112,6 +112,12 @@ nav:
       - Schema and conformance: conformance.md
   - Guides:
       - Reference KBS image: reference-kbs.md
+      - Post-quantum migration evidence:
+          - Overview: pqc-sources/index.md
+          - United States: pqc-sources/us.md
+          - European Union: pqc-sources/eu.md
+          - United Arab Emirates: pqc-sources/uae.md
+          - Additional UAE source coverage: pqc-sources/uae-coverage.md
       - Provisioned receiver service: provisioned-broker-service.md
       - Owner provisioning client: owner-provisioning-client.md
       - Provisioning lifecycle: provisioning-lifecycle.md
