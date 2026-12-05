@@ -1,0 +1,425 @@
+{
+  "assumptions": {
+    "input_weighting": "uniform-known-input",
+    "matching": "exact-published-text",
+    "reference_knowledge": "both-release-reports-for-each-input",
+    "release_prior": "equal-independent-half",
+    "tie_rule": "uniform-random-guess"
+  },
+  "format": "wcm/release-disclosure-results/v1",
+  "release_labels": [
+    "release-A",
+    "release-B"
+  ],
+  "total_inputs": 4,
+  "views": {
+    "exact_scores": {
+      "distinguishable_fraction": 1.0,
+      "distinguishable_inputs": 4,
+      "equal_prior_identification_accuracy": 1.0,
+      "fields": [
+        "first_exact",
+        "second_exact"
+      ],
+      "identification_denominator": 8,
+      "identification_numerator": 8,
+      "per_input": [
+        {
+          "distinguishable": true,
+          "input": "input-1",
+          "public_views": {
+            "release-A": {
+              "first_exact": "1.001",
+              "second_exact": "1.001"
+            },
+            "release-B": {
+              "first_exact": "1.012",
+              "second_exact": "1.003"
+            }
+          },
+          "request": "x=1,y=0"
+        },
+        {
+          "distinguishable": true,
+          "input": "input-2",
+          "public_views": {
+            "release-A": {
+              "first_exact": "1.001",
+              "second_exact": "1.001"
+            },
+            "release-B": {
+              "first_exact": "1.003",
+              "second_exact": "1.012"
+            }
+          },
+          "request": "x=0,y=1"
+        },
+        {
+          "distinguishable": true,
+          "input": "input-3",
+          "public_views": {
+            "release-A": {
+              "first_exact": "1.001",
+              "second_exact": "1.001"
+            },
+            "release-B": {
+              "first_exact": "1.002",
+              "second_exact": "1.002"
+            }
+          },
+          "request": "x=0,y=0"
+        },
+        {
+          "distinguishable": true,
+          "input": "input-4",
+          "public_views": {
+            "release-A": {
+              "first_exact": "1.001",
+              "second_exact": "1.001"
+            },
+            "release-B": {
+              "first_exact": "1.013",
+              "second_exact": "1.013"
+            }
+          },
+          "request": "x=1,y=1"
+        }
+      ],
+      "ties": 0
+    },
+    "first_rounded": {
+      "distinguishable_fraction": 0.5,
+      "distinguishable_inputs": 2,
+      "equal_prior_identification_accuracy": 0.75,
+      "fields": [
+        "first_rounded"
+      ],
+      "identification_denominator": 8,
+      "identification_numerator": 6,
+      "per_input": [
+        {
+          "distinguishable": true,
+          "input": "input-1",
+          "public_views": {
+            "release-A": {
+              "first_rounded": "1.00"
+            },
+            "release-B": {
+              "first_rounded": "1.01"
+            }
+          },
+          "request": "x=1,y=0"
+        },
+        {
+          "distinguishable": false,
+          "input": "input-2",
+          "public_views": {
+            "release-A": {
+              "first_rounded": "1.00"
+            },
+            "release-B": {
+              "first_rounded": "1.00"
+            }
+          },
+          "request": "x=0,y=1"
+        },
+        {
+          "distinguishable": false,
+          "input": "input-3",
+          "public_views": {
+            "release-A": {
+              "first_rounded": "1.00"
+            },
+            "release-B": {
+              "first_rounded": "1.00"
+            }
+          },
+          "request": "x=0,y=0"
+        },
+        {
+          "distinguishable": true,
+          "input": "input-4",
+          "public_views": {
+            "release-A": {
+              "first_rounded": "1.00"
+            },
+            "release-B": {
+              "first_rounded": "1.01"
+            }
+          },
+          "request": "x=1,y=1"
+        }
+      ],
+      "ties": 2
+    },
+    "joined_rounded": {
+      "distinguishable_fraction": 0.75,
+      "distinguishable_inputs": 3,
+      "equal_prior_identification_accuracy": 0.875,
+      "fields": [
+        "first_rounded",
+        "second_rounded"
+      ],
+      "identification_denominator": 8,
+      "identification_numerator": 7,
+      "per_input": [
+        {
+          "distinguishable": true,
+          "input": "input-1",
+          "public_views": {
+            "release-A": {
+              "first_rounded": "1.00",
+              "second_rounded": "1.00"
+            },
+            "release-B": {
+              "first_rounded": "1.01",
+              "second_rounded": "1.00"
+            }
+          },
+          "request": "x=1,y=0"
+        },
+        {
+          "distinguishable": true,
+          "input": "input-2",
+          "public_views": {
+            "release-A": {
+              "first_rounded": "1.00",
+              "second_rounded": "1.00"
+            },
+            "release-B": {
+              "first_rounded": "1.00",
+              "second_rounded": "1.01"
+            }
+          },
+          "request": "x=0,y=1"
+        },
+        {
+          "distinguishable": false,
+          "input": "input-3",
+          "public_views": {
+            "release-A": {
+              "first_rounded": "1.00",
+              "second_rounded": "1.00"
+            },
+            "release-B": {
+              "first_rounded": "1.00",
+              "second_rounded": "1.00"
+            }
+          },
+          "request": "x=0,y=0"
+        },
+        {
+          "distinguishable": true,
+          "input": "input-4",
+          "public_views": {
+            "release-A": {
+              "first_rounded": "1.00",
+              "second_rounded": "1.00"
+            },
+            "release-B": {
+              "first_rounded": "1.01",
+              "second_rounded": "1.01"
+            }
+          },
+          "request": "x=1,y=1"
+        }
+      ],
+      "ties": 1
+    },
+    "minimized_policy": {
+      "distinguishable_fraction": 0.0,
+      "distinguishable_inputs": 0,
+      "equal_prior_identification_accuracy": 0.5,
+      "fields": [
+        "policy"
+      ],
+      "identification_denominator": 8,
+      "identification_numerator": 4,
+      "per_input": [
+        {
+          "distinguishable": false,
+          "input": "input-1",
+          "public_views": {
+            "release-A": {
+              "policy": "eligible-under-demo-policy"
+            },
+            "release-B": {
+              "policy": "eligible-under-demo-policy"
+            }
+          },
+          "request": "x=1,y=0"
+        },
+        {
+          "distinguishable": false,
+          "input": "input-2",
+          "public_views": {
+            "release-A": {
+              "policy": "eligible-under-demo-policy"
+            },
+            "release-B": {
+              "policy": "eligible-under-demo-policy"
+            }
+          },
+          "request": "x=0,y=1"
+        },
+        {
+          "distinguishable": false,
+          "input": "input-3",
+          "public_views": {
+            "release-A": {
+              "policy": "eligible-under-demo-policy"
+            },
+            "release-B": {
+              "policy": "eligible-under-demo-policy"
+            }
+          },
+          "request": "x=0,y=0"
+        },
+        {
+          "distinguishable": false,
+          "input": "input-4",
+          "public_views": {
+            "release-A": {
+              "policy": "eligible-under-demo-policy"
+            },
+            "release-B": {
+              "policy": "eligible-under-demo-policy"
+            }
+          },
+          "request": "x=1,y=1"
+        }
+      ],
+      "ties": 4
+    },
+    "published_digest": {
+      "distinguishable_fraction": 1.0,
+      "distinguishable_inputs": 4,
+      "equal_prior_identification_accuracy": 1.0,
+      "fields": [
+        "release_digest"
+      ],
+      "identification_denominator": 8,
+      "identification_numerator": 8,
+      "per_input": [
+        {
+          "distinguishable": true,
+          "input": "input-1",
+          "public_views": {
+            "release-A": {
+              "release_digest": "sha256:d97ec8d75b415e92c7d66014304ba9dfbd72942130d24ec7c4d2998205437b37"
+            },
+            "release-B": {
+              "release_digest": "sha256:7db0e72d3aea3d4c70b09b1bd7858e2ea47fe75509d486d94ecd3f2ff5e08249"
+            }
+          },
+          "request": "x=1,y=0"
+        },
+        {
+          "distinguishable": true,
+          "input": "input-2",
+          "public_views": {
+            "release-A": {
+              "release_digest": "sha256:d97ec8d75b415e92c7d66014304ba9dfbd72942130d24ec7c4d2998205437b37"
+            },
+            "release-B": {
+              "release_digest": "sha256:7db0e72d3aea3d4c70b09b1bd7858e2ea47fe75509d486d94ecd3f2ff5e08249"
+            }
+          },
+          "request": "x=0,y=1"
+        },
+        {
+          "distinguishable": true,
+          "input": "input-3",
+          "public_views": {
+            "release-A": {
+              "release_digest": "sha256:d97ec8d75b415e92c7d66014304ba9dfbd72942130d24ec7c4d2998205437b37"
+            },
+            "release-B": {
+              "release_digest": "sha256:7db0e72d3aea3d4c70b09b1bd7858e2ea47fe75509d486d94ecd3f2ff5e08249"
+            }
+          },
+          "request": "x=0,y=0"
+        },
+        {
+          "distinguishable": true,
+          "input": "input-4",
+          "public_views": {
+            "release-A": {
+              "release_digest": "sha256:d97ec8d75b415e92c7d66014304ba9dfbd72942130d24ec7c4d2998205437b37"
+            },
+            "release-B": {
+              "release_digest": "sha256:7db0e72d3aea3d4c70b09b1bd7858e2ea47fe75509d486d94ecd3f2ff5e08249"
+            }
+          },
+          "request": "x=1,y=1"
+        }
+      ],
+      "ties": 0
+    },
+    "second_rounded": {
+      "distinguishable_fraction": 0.5,
+      "distinguishable_inputs": 2,
+      "equal_prior_identification_accuracy": 0.75,
+      "fields": [
+        "second_rounded"
+      ],
+      "identification_denominator": 8,
+      "identification_numerator": 6,
+      "per_input": [
+        {
+          "distinguishable": false,
+          "input": "input-1",
+          "public_views": {
+            "release-A": {
+              "second_rounded": "1.00"
+            },
+            "release-B": {
+              "second_rounded": "1.00"
+            }
+          },
+          "request": "x=1,y=0"
+        },
+        {
+          "distinguishable": true,
+          "input": "input-2",
+          "public_views": {
+            "release-A": {
+              "second_rounded": "1.00"
+            },
+            "release-B": {
+              "second_rounded": "1.01"
+            }
+          },
+          "request": "x=0,y=1"
+        },
+        {
+          "distinguishable": false,
+          "input": "input-3",
+          "public_views": {
+            "release-A": {
+              "second_rounded": "1.00"
+            },
+            "release-B": {
+              "second_rounded": "1.00"
+            }
+          },
+          "request": "x=0,y=0"
+        },
+        {
+          "distinguishable": true,
+          "input": "input-4",
+          "public_views": {
+            "release-A": {
+              "second_rounded": "1.00"
+            },
+            "release-B": {
+              "second_rounded": "1.01"
+            }
+          },
+          "request": "x=1,y=1"
+        }
+      ],
+      "ties": 2
+    }
+  }
+}

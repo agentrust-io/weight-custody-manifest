@@ -52,6 +52,11 @@ for the reference HTTP broker via `WCM_TRANSPORT_PROFILE`. Unset preserves
 X25519; unknown profiles and unavailable hybrid operations refuse startup.
 Requests cannot negotiate a downgrade, and existing quote/manifest checks remain.
 
+**Research.** Add a reproducible synthetic release-disclosure experiment with
+exact, rounded, joined and minimized public views. Raw projections and explicit
+observer assumptions accompany identification counts; no ZK or model privacy
+guarantee is claimed.
+
 ## 0.34.0 - 2026-12-05
 
 Changes since 0.33.1. The manifest schema remains v1. Both new capabilities

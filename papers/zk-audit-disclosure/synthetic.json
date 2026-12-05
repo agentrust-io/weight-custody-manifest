@@ -1,0 +1,141 @@
+{
+  "assumptions": {
+    "input_weighting": "uniform-known-input",
+    "matching": "exact-published-text",
+    "reference_knowledge": "both-release-reports-for-each-input",
+    "release_prior": "equal-independent-half",
+    "tie_rule": "uniform-random-guess"
+  },
+  "fields": [
+    "first_exact",
+    "second_exact",
+    "first_rounded",
+    "second_rounded",
+    "policy",
+    "release_digest"
+  ],
+  "format": "wcm/release-disclosure-fixture/v1",
+  "generation": {
+    "arithmetic": "exact decimal",
+    "release_format": "synthetic-affine-pair/v1",
+    "rounding": "ROUND_HALF_EVEN to 0.01",
+    "scope": "four fixed inputs; synthetic functions, not trained AI models",
+    "scores": "intercept + weight_x*x + weight_y*y"
+  },
+  "inputs": [
+    {
+      "id": "input-1",
+      "reports": {
+        "release-A": {
+          "first_exact": "1.001",
+          "first_rounded": "1.00",
+          "policy": "eligible-under-demo-policy",
+          "release_digest": "sha256:d97ec8d75b415e92c7d66014304ba9dfbd72942130d24ec7c4d2998205437b37",
+          "second_exact": "1.001",
+          "second_rounded": "1.00"
+        },
+        "release-B": {
+          "first_exact": "1.012",
+          "first_rounded": "1.01",
+          "policy": "eligible-under-demo-policy",
+          "release_digest": "sha256:7db0e72d3aea3d4c70b09b1bd7858e2ea47fe75509d486d94ecd3f2ff5e08249",
+          "second_exact": "1.003",
+          "second_rounded": "1.00"
+        }
+      },
+      "request": "x=1,y=0"
+    },
+    {
+      "id": "input-2",
+      "reports": {
+        "release-A": {
+          "first_exact": "1.001",
+          "first_rounded": "1.00",
+          "policy": "eligible-under-demo-policy",
+          "release_digest": "sha256:d97ec8d75b415e92c7d66014304ba9dfbd72942130d24ec7c4d2998205437b37",
+          "second_exact": "1.001",
+          "second_rounded": "1.00"
+        },
+        "release-B": {
+          "first_exact": "1.003",
+          "first_rounded": "1.00",
+          "policy": "eligible-under-demo-policy",
+          "release_digest": "sha256:7db0e72d3aea3d4c70b09b1bd7858e2ea47fe75509d486d94ecd3f2ff5e08249",
+          "second_exact": "1.012",
+          "second_rounded": "1.01"
+        }
+      },
+      "request": "x=0,y=1"
+    },
+    {
+      "id": "input-3",
+      "reports": {
+        "release-A": {
+          "first_exact": "1.001",
+          "first_rounded": "1.00",
+          "policy": "eligible-under-demo-policy",
+          "release_digest": "sha256:d97ec8d75b415e92c7d66014304ba9dfbd72942130d24ec7c4d2998205437b37",
+          "second_exact": "1.001",
+          "second_rounded": "1.00"
+        },
+        "release-B": {
+          "first_exact": "1.002",
+          "first_rounded": "1.00",
+          "policy": "eligible-under-demo-policy",
+          "release_digest": "sha256:7db0e72d3aea3d4c70b09b1bd7858e2ea47fe75509d486d94ecd3f2ff5e08249",
+          "second_exact": "1.002",
+          "second_rounded": "1.00"
+        }
+      },
+      "request": "x=0,y=0"
+    },
+    {
+      "id": "input-4",
+      "reports": {
+        "release-A": {
+          "first_exact": "1.001",
+          "first_rounded": "1.00",
+          "policy": "eligible-under-demo-policy",
+          "release_digest": "sha256:d97ec8d75b415e92c7d66014304ba9dfbd72942130d24ec7c4d2998205437b37",
+          "second_exact": "1.001",
+          "second_rounded": "1.00"
+        },
+        "release-B": {
+          "first_exact": "1.013",
+          "first_rounded": "1.01",
+          "policy": "eligible-under-demo-policy",
+          "release_digest": "sha256:7db0e72d3aea3d4c70b09b1bd7858e2ea47fe75509d486d94ecd3f2ff5e08249",
+          "second_exact": "1.013",
+          "second_rounded": "1.01"
+        }
+      },
+      "request": "x=1,y=1"
+    }
+  ],
+  "release_labels": [
+    "release-A",
+    "release-B"
+  ],
+  "views": {
+    "exact_scores": [
+      "first_exact",
+      "second_exact"
+    ],
+    "first_rounded": [
+      "first_rounded"
+    ],
+    "joined_rounded": [
+      "first_rounded",
+      "second_rounded"
+    ],
+    "minimized_policy": [
+      "policy"
+    ],
+    "published_digest": [
+      "release_digest"
+    ],
+    "second_rounded": [
+      "second_rounded"
+    ]
+  }
+}
