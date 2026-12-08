@@ -4,6 +4,13 @@ Notable changes to the Weight Custody Manifest specification and Python SDK.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/); the SDK
 uses semantic-ish versioning while pre-1.0.
 
+## Unreleased (after 0.34.0)
+
+**Fixed.** Refuse malformed external conformance-result identities and duplicate
+IDs before scoring, instead of converting IDs or silently overwriting a row.
+The CLI reports input diagnostics; well-formed empty or incomplete results
+remain scored failures. This does not authenticate externally supplied results.
+
 ## 0.34.0 - 2026-12-05
 
 Changes since 0.33.1. The manifest schema remains v1. Both new capabilities
