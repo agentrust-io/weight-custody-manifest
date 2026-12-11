@@ -4,12 +4,18 @@ Notable changes to the Weight Custody Manifest specification and Python SDK.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/); the SDK
 uses semantic-ish versioning while pre-1.0.
 
-## 0.34.0 - Unreleased
+## Unreleased (after 0.34.0)
 
-Release preparation since 0.33.1; publication remains subject to maintainer
-review. The manifest schema remains v1. Both new capabilities below are opt-in;
-the default transport remains X25519. Existing callers should review the input
-and integer compatibility changes before upgrading.
+**Fixed.** Refuse malformed external conformance-result identities and duplicate
+IDs before scoring, instead of converting IDs or silently overwriting a row.
+The CLI reports input diagnostics; well-formed empty or incomplete results
+remain scored failures. This does not authenticate externally supplied results.
+
+## 0.34.0 - 2026-12-05
+
+Changes since 0.33.1. The manifest schema remains v1. Both new capabilities
+below are opt-in; the default transport remains X25519. Existing callers should
+review the input and integer compatibility changes before upgrading.
 
 **Fixed, security (#221).** Remove the emSign ECC Root CA - G3 and Comodo AAA
 Services root from the pinned Bookworm system trust stores used by the KBS and
