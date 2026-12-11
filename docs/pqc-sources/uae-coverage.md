@@ -1,6 +1,6 @@
 # UAE jurisdiction and sector coverage
 
-Public-source review, 5 December 2026. The federal National Encryption Policy expressly covers post-quantum cryptography (PQC). The executive regulation announcement calls for government entities to prepare approved migration plans. Other rules below govern particular data, systems, services or goods. Applicability depends on the deployment and the regulated entity. The [UAE chapter](uae.md) covers Abu Dhabi and Dubai government programmes, the Central Bank, Abu Dhabi Global Market and the Dubai Financial Services Authority.
+Original public-source review, 5 December 2026; unavailable-directory citation removed on 9 December 2026. The federal National Encryption Policy expressly covers post-quantum cryptography (PQC). The executive regulation announcement calls for government entities to prepare approved migration plans. Other rules below govern particular data, systems, services or goods. Applicability depends on the deployment and the regulated entity. The [UAE chapter](uae.md) covers Abu Dhabi and Dubai government programmes, the Central Bank, Abu Dhabi Global Market and the Dubai Financial Services Authority.
 
 ## Federal and sector instruments
 
@@ -17,7 +17,7 @@ The federal policy summary and the Information Assurance Standard listing identi
 
 ## Five additional emirates
 
-English and Arabic searches covered local legislation, government portals, cybersecurity policy and terms for post-quantum encryption. No separate emirate-wide PQ algorithm requirement or migration deadline was located for these five emirates in the material reviewed. Public portals have uneven coverage. A non-public directive, procurement condition or sector rule could still apply. The federal government points readers to each emirate's official gazette for local law. [Official local-law directory](https://u.ae/en/information-and-services/justice-safety-and-the-law/how-are-uae-laws-issued-and-how-to-find-them/where-to-find-local-laws-of-the-uae-emirates)
+English and Arabic searches covered local legislation, government portals, cybersecurity policy and terms for post-quantum encryption. No separate emirate-wide PQ algorithm requirement or migration deadline was located for these five emirates in the material reviewed. Public portals have uneven coverage. A non-public directive, procurement condition or sector rule could still apply. Use the emirate-specific official sources listed below. The previously cited federal local-law directory was unavailable during this refresh and is no longer used to support this review.
 
 | Emirate | Public sources and finding |
 | --- | --- |
