@@ -468,6 +468,7 @@ def cmd_conformance(args: argparse.Namespace) -> int:
         DECLARED_ONLY_LEVELS,
         LEVELS,
         NOT_YET_VECTORED_CODES,
+        ResultsFormatError,
         load_vectors,
         run_reference,
         score_results,
@@ -486,7 +487,10 @@ def cmd_conformance(args: argparse.Namespace) -> int:
 
     if args.results:
         payload = _read_json(args.results)
-        report = score_results(payload, level=args.level)
+        try:
+            report = score_results(payload, level=args.level)
+        except ResultsFormatError as exc:
+            raise _input_file_error(args.results, exc) from exc
         subject = payload.get("implementation", args.results)
     else:
         report = run_reference(level=args.level)
