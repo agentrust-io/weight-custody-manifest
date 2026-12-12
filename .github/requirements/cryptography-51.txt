@@ -3,6 +3,11 @@
 # CPython 3.11 ABI3 wheels support the 3.11-3.13 SDK test range.
 # Hashes: https://pypi.org/pypi/cryptography/51.0.1/json
 # Use --only-binary=:all: --require-hashes; source builds are intentionally excluded.
+# pyOpenSSL 26.4.0 in the base lock excludes cryptography 51. The compatible
+# test-only overlay uses 26.5.1, which admits cryptography >=49,<52.
+# Hash: https://pypi.org/pypi/pyOpenSSL/26.5.1/json
+pyOpenSSL==26.5.1 \
+    --hash=sha256:4bac4bdf7c4a8004318afbf6291b0a67da0ac5c83c70a277215cd7a846f5df1c
 cryptography==51.0.1 \
     --hash=sha256:bd30acaa76c9f3a0037cb2a9250558bf207b98b9fc97dc1322654986f8a789c2 \
     --hash=sha256:ebbced27e4707c8871ba65533b3375a2686592f14a5e928d8006ecce8d548c95 \
