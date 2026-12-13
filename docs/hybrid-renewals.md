@@ -81,8 +81,8 @@ failure. There is no fallback.
 
 A signed denial can pass `decision.verify(trusted_pin)`. When a matching,
 current decision denies renewal, `session.apply_renewal` raises
-`RenewalDenied`. Follow SPEC §3.2 for handling that verdict. A failure
-to verify a response is inconclusive. Neither outcome extends the lease.
+`RenewalDenied`. See SPEC section 3.2 for how to handle that verdict.
+A failure to verify a response is inconclusive. Neither outcome extends the lease.
 
 The renewal ID hashes the canonical signing payload with SHA-256, excluding
 the signature. Re-signing the same payload cannot reset replay protection
