@@ -24,6 +24,7 @@ Weight Custody Manifest (WCM) is an open, pre-1.0 specification for releasing mo
 - [Reference KBS image](https://wcm.agentrust-io.com/reference-kbs/index.md)
 - [Protected-runtime evidence](https://wcm.agentrust-io.com/protected-runtime-evidence/index.md)
 - [Experimental hybrid key/share sealing](https://wcm.agentrust-io.com/hybrid-key-sealing/index.md)
+- [Experimental hybrid renewal signatures](https://wcm.agentrust-io.com/hybrid-renewals/index.md)
 - [Experimental loaded-model integrity](https://wcm.agentrust-io.com/model-memory-integrity/index.md)
 
 ## Project
