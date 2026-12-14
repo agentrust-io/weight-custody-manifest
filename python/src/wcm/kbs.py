@@ -39,6 +39,7 @@ from .models import (
 )
 from .snp import parse_snp_report
 from .renewal import (
+    RenewalSigningKey,
     RenewalDecision,
     evidence_identity,
     manifest_identity,
@@ -149,7 +150,7 @@ class KeyBrokerService:
         require_channel_binding: bool = True,
         require_cpu_quote_verification: bool = False,
         require_gpu_report_verification: bool = False,
-        renewal_signing_key: Optional[Ed25519PrivateKey] = None,
+        renewal_signing_key: Optional[RenewalSigningKey] = None,
         renewal_decision_ttl_seconds: int = 60,
         memory_fingerprint_public_key_b64url: Optional[str] = None,
         allow_legacy_memory_fingerprint: bool = False,
@@ -216,7 +217,11 @@ class KeyBrokerService:
             require_cpu_quote_verification or transport_profile == HYBRID_TRANSPORT_PROFILE
         )
         self._require_gpu_report_verification = require_gpu_report_verification
-        self._renewal_signing_key = renewal_signing_key or Ed25519PrivateKey.generate()
+        self._renewal_signing_key = (
+            Ed25519PrivateKey.generate() if renewal_signing_key is None else renewal_signing_key
+        )
+        # Invalid hybrid configuration must not silently select a new Ed25519 key.
+        renewal_public_key(self._renewal_signing_key)
         self._renewal_ttl = renewal_decision_ttl_seconds
         self._memory_fingerprint_public_key = memory_fingerprint_public_key_b64url
         self._allow_legacy_memory_fingerprint = allow_legacy_memory_fingerprint

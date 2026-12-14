@@ -1,18 +1,19 @@
 """Signed, keyless renewal decisions for long-lived WCM custody sessions."""
 from __future__ import annotations
 
-import base64
 import binascii
 import hashlib
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Any, Iterable, Optional
 
-from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives import serialization
+from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
 from ._canonicalize import canonical_hash, canonicalize
-from ._signing import _b64url_decode, _b64url_encode, signing_pre_image
+from ._signing import (
+    HybridKeyPair, _SMALL_ORDER_POINTS, _b64url_decode, _b64url_encode,
+    _mldsa_module, signing_pre_image,
+)
 from .attestation import CompositeEvidence
 from .models import WeightCustodyManifest
 
@@ -32,14 +33,44 @@ REQUIRED_RENEWAL_CHECKS = frozenset({
 })
 
 
-def _b64url(value: bytes) -> str:
-    return _b64url_encode(value)
+# The algorithm and both public keys are part of the signed WCM v1 payload.
+# The trust anchor selects the profile. No negotiation or fallback is allowed.
+HYBRID_RENEWAL_ALGORITHM = "hybrid-Ed25519-ML-DSA-65"
+RenewalSigningKey = Ed25519PrivateKey | HybridKeyPair
+_ED_PK = 32
+_ED_SIG = 64
+_HYBRID_PK = _ED_PK + 1952  # ML-DSA-65 raw public key, FIPS 204
+_HYBRID_SIG = _ED_SIG + 3309
 
 
 def _unb64url(value: str) -> bytes:
     if not isinstance(value, str) or not value:
         raise ValueError("invalid base64url")
     return _b64url_decode(value)
+
+
+def _decode_fixed(value: str, size: int) -> bytes:
+    # Bound untrusted inputs before decoding. The shared decoder checks the
+    # URL-safe alphabet, omitted padding and canonical trailing bits.
+    if not isinstance(value, str) or len(value) != (size * 8 + 5) // 6:
+        raise ValueError("invalid renewal field length")
+    raw = _unb64url(value)
+    if len(raw) != size:
+        raise ValueError("invalid renewal field length")
+    return raw
+
+
+def _parse_renewal_pin(pin: str) -> tuple[str, bytes]:
+    """Derive the only admissible algorithm from the trusted public key."""
+    if not isinstance(pin, str):
+        raise ValueError("invalid renewal public key")
+    if len(pin) == (_ED_PK * 8 + 5) // 6:
+        algorithm, raw = "Ed25519", _decode_fixed(pin, _ED_PK)
+    else:
+        algorithm, raw = HYBRID_RENEWAL_ALGORITHM, _decode_fixed(pin, _HYBRID_PK)
+    if raw[:_ED_PK] in _SMALL_ORDER_POINTS:
+        raise ValueError("small-order Ed25519 renewal key")
+    return algorithm, raw
 
 
 def manifest_identity(manifest: WeightCustodyManifest) -> str:
@@ -83,27 +114,51 @@ class RenewalDecision:
         return canonical_hash(self.signing_payload())
 
     def verify(self, expected_public_key_b64url: str) -> bool:
-        if (self.kind != "wcm-renewal/v1" or self.algorithm != "Ed25519"
-                or self.public_key_b64url != expected_public_key_b64url):
+        """Check authenticity against a trusted pin, including both hybrid components.
+
+        This alone does not establish freshness or authorize an operation.
+        Never use a public key taken from the untrusted renewal as a trust anchor.
+        """
+        if self.kind != "wcm-renewal/v1" or self.public_key_b64url != expected_public_key_b64url:
             return False
         try:
-            key = Ed25519PublicKey.from_public_bytes(_unb64url(self.public_key_b64url))
-            key.verify(_unb64url(self.signature_b64url), canonicalize(self.signing_payload()))
-        except (binascii.Error, ValueError, InvalidSignature):
+            algorithm, raw = _parse_renewal_pin(expected_public_key_b64url)
+            if self.algorithm != algorithm:
+                return False
+            hybrid = algorithm == HYBRID_RENEWAL_ALGORITHM
+            sig = _decode_fixed(self.signature_b64url, _HYBRID_SIG if hybrid else _ED_SIG)
+            message = canonicalize(self.signing_payload())
+            classical = Ed25519PublicKey.from_public_bytes(raw[:_ED_PK])
+            classical.verify(sig[:_ED_SIG], message)
+            if hybrid:
+                pq = _mldsa_module().MLDSA65PublicKey.from_public_bytes(raw[_ED_PK:])
+                pq.verify(sig[_ED_SIG:], message)
+        except (binascii.Error, ValueError, TypeError, InvalidSignature,
+                UnsupportedAlgorithm, RuntimeError, OverflowError):
             return False
         return True
 
 
-def renewal_public_key(signing_key: Ed25519PrivateKey) -> str:
-    raw = signing_key.public_key().public_bytes(
-        serialization.Encoding.Raw, serialization.PublicFormat.Raw,
-    )
-    return _b64url(raw)
+def renewal_public_key(signing_key: RenewalSigningKey) -> str:
+    """Return the complete public pin for a dedicated broker signing key."""
+    if isinstance(signing_key, Ed25519PrivateKey):
+        return _b64url_encode(signing_key.public_key().public_bytes_raw())
+    if not isinstance(signing_key, HybridKeyPair):
+        raise TypeError("expected an Ed25519PrivateKey or HybridKeyPair for renewals")
+    classical = signing_key.ed25519
+    pq = signing_key.ml_dsa65
+    if (not isinstance(classical.private_key, Ed25519PrivateKey)
+            or not isinstance(pq.private_key, _mldsa_module().MLDSA65PrivateKey)):
+        raise TypeError("hybrid renewals require Ed25519 and ML-DSA-65 private keys")
+    if (classical.private_key.public_key().public_bytes_raw() != classical.public_bytes
+            or pq.private_key.public_key().public_bytes_raw() != pq.public_bytes):
+        raise ValueError("mismatched hybrid renewal key pair")
+    return _b64url_encode(classical.public_bytes + pq.public_bytes)
 
 
 def sign_renewal_decision(
     *,
-    signing_key: Ed25519PrivateKey,
+    signing_key: RenewalSigningKey,
     renewed: bool,
     manifest: WeightCustodyManifest,
     evidence: CompositeEvidence,
@@ -114,7 +169,7 @@ def sign_renewal_decision(
 ) -> RenewalDecision:
     unsigned = RenewalDecision(
         kind="wcm-renewal/v1",
-        algorithm="Ed25519",
+        algorithm=HYBRID_RENEWAL_ALGORITHM if isinstance(signing_key, HybridKeyPair) else "Ed25519",
         renewed=renewed,
         weights_hash=str(manifest.weights_hash),
         manifest_hash=manifest_identity(manifest),
@@ -129,7 +184,10 @@ def sign_renewal_decision(
         public_key_b64url=renewal_public_key(signing_key),
         signature_b64url="",
     )
-    signature = signing_key.sign(canonicalize(unsigned.signing_payload()))
-    return RenewalDecision(
-        **{**asdict(unsigned), "signature_b64url": _b64url(signature)}
-    )
+    message = canonicalize(unsigned.signing_payload())
+    if isinstance(signing_key, HybridKeyPair):
+        signature = (signing_key.ed25519.private_key.sign(message)
+                     + signing_key.ml_dsa65.private_key.sign(message))
+    else:
+        signature = signing_key.sign(message)
+    return replace(unsigned, signature_b64url=_b64url_encode(signature))
