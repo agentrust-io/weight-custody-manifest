@@ -95,7 +95,9 @@ from ._hw_providers import (
     select_cpu_provider,
 )
 from .kbs import KeyBrokerService, ReleaseDecision, CheckResult
-from .renewal import RenewalDecision, manifest_identity, evidence_identity
+from .renewal import (
+    HYBRID_RENEWAL_ALGORITHM, RenewalDecision, evidence_identity, manifest_identity, renewal_public_key,
+)
 from ._seal import (
     generate_transport_keypair,
     seal_to_public_key,
@@ -298,6 +300,8 @@ __all__ = [
     "select_cpu_provider",
     "KeyBrokerService",
     "ReleaseDecision",
+    "HYBRID_RENEWAL_ALGORITHM",
+    "renewal_public_key",
     "RenewalDecision",
     "CheckResult",
     "manifest_identity",

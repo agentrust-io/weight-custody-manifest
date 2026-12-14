@@ -143,6 +143,12 @@ challenge, complete evidence, signed manifest, and weights. It contains no model
 key. A KBS restart with an unpersisted renewal signer safely prevents renewal;
 production deployments should inject a protected persistent signing key.
 
+Ed25519 remains the default. The experimental [hybrid renewal
+profile](../docs/hybrid-renewals.md) requires both Ed25519 and ML-DSA-65
+signatures from the same broker. Pass an independently trusted combined
+key as `expected_renewal_public_key_b64url` to require that profile at
+session start. Always authenticate the initial release.
+
 Layer 4 (derivative lineage):
 
 - **`lineage.py`** - `verify_lineage(manifests, leaf_hash)` walks `derived_from`
