@@ -6,6 +6,12 @@ uses semantic-ish versioning while pre-1.0.
 
 ## Unreleased (after 0.34.0)
 
+**Added, experimental.** A Python key broker can opt in to Ed25519 and
+ML-DSA-65 signatures on the same keyless renewal decision. Both signatures
+must verify against the combined public pin. Sessions can also check an
+independently configured broker pin before accepting the initial release.
+Ed25519 remains the default. See [hybrid renewal signatures](docs/hybrid-renewals.md).
+
 **Fixed.** Refuse malformed external conformance-result identities and duplicate
 IDs before scoring, instead of converting IDs or silently overwriting a row.
 The CLI reports input diagnostics; well-formed empty or incomplete results
