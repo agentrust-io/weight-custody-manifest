@@ -4,7 +4,40 @@ Notable changes to the Weight Custody Manifest specification and Python SDK.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/); the SDK
 uses semantic-ish versioning while pre-1.0.
 
-## Unreleased
+## Unreleased (after 0.34.0)
+
+**Added, experimental.** A Python key broker can opt in to Ed25519 and
+ML-DSA-65 signatures on the same keyless renewal decision. Both signatures
+must verify against the combined public pin. Sessions can also check an
+independently configured broker pin before accepting the initial release.
+Ed25519 remains the default. See [hybrid renewal signatures](docs/hybrid-renewals.md).
+
+**Fixed.** Refuse malformed external conformance-result identities and duplicate
+IDs before scoring, instead of converting IDs or silently overwriting a row.
+The CLI reports input diagnostics; well-formed empty or incomplete results
+remain scored failures. This does not authenticate externally supplied results.
+
+## 0.34.0 - 2026-12-05
+
+Changes since 0.33.1. The manifest schema remains v1. Both new capabilities
+below are opt-in; the default transport remains X25519. Existing callers should
+review the input and integer compatibility changes before upgrading.
+
+**Fixed, security (#221).** Remove the emSign ECC Root CA - G3 and Comodo AAA
+Services root from the pinned Bookworm system trust stores used by the KBS and
+composed-agent images. Image builds check both the concatenated CA bundle and
+OpenSSL hashed CA directory after pruning. Before rollout, deployment owners
+must rebuild affected images and repin and approve their image and launch
+measurements; this change does not establish the state of a deployed image.
+
+**Added, experimental.** Opt-in `wcm.hybrid_seal` and an explicit KBS
+`transport_profile` for ML-KEM-768 + X25519 key/share sealing using finalized
+NIST SP 800-227 / SP 800-56C guidance and AES-256-GCM. Versioned descriptors
+bind both keys to verified CPU quote evidence; hybrid mode has no classical
+fallback or structural-only evidence waiver, including on renewal.
+Existing X25519 APIs/defaults and the manifest schema are unchanged. This WCM
+envelope is experimental, not a NIST standard, FIPS-validated module,
+deployment or end-to-end PQ claim. See `docs/hybrid-key-sealing.md`.
 
 **Added, experimental.** Opt-in `wcm.model_memory` checks of declared loaded-model
 buffers against a pinned, separately approved baseline. Signed observations bind
@@ -13,6 +46,26 @@ guard latches closed and invokes teardown on mismatches or reader errors. No
 manifest, KBS or default custody behavior changes. This does not establish
 hardware integrity, prevent DMA, or prove continuous integrity. See
 `docs/model-memory-integrity.md` for bootstrap, observer trust and integration.
+
+**Fixed (#237).** Reject non-string dictionary keys with `TypeError` rather
+than leaking an `AttributeError` outside callers' validation-error handling.
+Reject lone UTF-16 surrogates explicitly with `ValueError`; such inputs were
+already refused during encoding, so this clarifies the diagnostic.
+
+**Changed (behaviour, breaking for large-integer callers, #237).** Python
+integers outside `-(2**53 - 1)..(2**53 - 1)` now raise `ValueError`, including
+through `TransparencyLog.append` and `make_leaf_preimage`. Previously accepted
+uint64 bitmasks and nanosecond timestamps can therefore fail. This is the SDK's
+exact-integer interoperability policy (RFC 7493 section 2.2 and RFC 8785
+Appendix B note 1), not a blanket RFC prohibition on larger floating values.
+Finite-float acceptance and formatting are unchanged; casting integers to
+float can silently lose precision and is not a migration strategy.
+
+For new statements, agree an exact string encoding with all consumers and the
+applicable schema. A string has a different signed preimage from a number:
+do not rewrite existing log entries or assume prior signatures/proofs survive
+conversion. There is no automatic migration of historical large-integer
+statements. This change does not establish full floating-point JCS conformance.
 
 **Fixed, security (#227).** `SignedTreeHead.root_bytes`, `verify_sth`,
 `seal_to_public_key`, `KeyBrokerService._check_channel_binding`, and
@@ -30,12 +83,57 @@ version entries now reject malformed u16 values and unsupported future majors.
 Vendor structural and synthetic signed/KBS tests do not establish live versioned
 GPU acceptance. See `python/docs/nvdaod-identity.md` for provenance and limits.
 
+**Fixed (#252).** GPU revocation chain extraction rejects duplicate JSON members,
+non-object containers, invalid PEM field types and non-base64 input characters.
+When GPU report verification fails or raises, the KBS refuses the configured
+GPU revocation check before querying it, rather than deriving revocation state
+from evidence the verifier rejected. Explicit verification waivers retain their
+structural-only behavior for valid input. This is a software input/admission
+boundary repair, not new hardware or vendor-status assurance; verifier parsing
+changes in #224 remain separate.
+
+**Fixed (#252).** `JsonQuoteParser.parse` and `NvidiaGpuVerifier.verify` decode
+every base64 layer with `validate=True`: the outer quote or evidence string, and
+the inner `report_b64` and `signature_b64`. A character outside the base64
+alphabet, whitespace and line breaks included, is now a `QuoteFormatError` (a
+denial through `QuoteVerifier`, `NvidiaGpuVerifier` and the KBS) instead of being
+skipped. This rejects non-alphabet characters only; it does not make the encoding
+canonical, because `b64decode(validate=True)` does not check unused pad bits
+(`YQ==` and `YR==` still decode to the same bytes). Behaviour change: quotes or
+GPU evidence that were line-wrapped or carried a trailing newline were accepted
+before and are refused now; re-encode them without whitespace. `SnpQuoteParser`
+and the CLI bundle readers are unchanged.
+
+**Fixed (#223).** `azure_vtpm._b64url_uint` now enforces canonical unpadded base64url and RFC 7518 section 2 minimal big-endian `Base64urlUInt` encoding (rejecting leading `0x00` bytes and non-zero trailing base64url bits), and `AzureSnpVtpmVerifier.verify` rejects `HCLAkPub` JWKs carrying RFC 7517/7518 private or symmetric key parameters (`d`, `p`, `q`, `dp`, `dq`, `qi`, `oth`, `k`). `JsonQuoteParser.parse`, `AzureSnpVtpmVerifier.verify`, and `NvidiaGpuVerifier.verify` reject duplicate JSON object keys via `object_pairs_hook`, and `QuoteVerifier.verify`, `verify_tdx_quote`, `AzureSnpVtpmVerifier.verify`, and `NvidiaGpuVerifier.verify` validate `expected_nonce` as 64 lowercase hexadecimal characters before decoding instead of accepting whitespace or raising `ValueError`.
+
 **Fixed, security (#225).** `_b64url_decode` in `wcm._signing` and base64url
 verification in `runtime_records`, `renewal`, and `memory_sweep` now enforce
 canonical unpadded RFC 4648 section 5 encoding (`^[A-Za-z0-9\-_]*$`,
 `len(s) % 4 != 1`, and round-trip equality with `_b64url_encode(raw)`),
 refusing trailing newlines and non-zero padding bits that previously forged
 distinct signature/key strings decoding to identical bytes.
+
+**Fixed, security (#239).** Reject RNG results of incorrect type or length in
+threshold splitting. A short RNG result previously reduced the polynomial
+degree, allowing reconstruction below the declared quorum. Preserve support
+for `bytes`, `bytearray`, and `memoryview` secrets/share values, and lists or
+tuples of shares, while rejecting empty or malformed values. Buffer inputs
+are copied internally; this does not provide zeroizable temporary storage.
+
+**Changed (behaviour, #239).** `ChallengeStore` now requires an exact positive
+integer TTL; previously accepted fractional TTLs now raise `ValueError`.
+Zero/negative TTLs are rejected at construction instead of issuing unusable
+challenges. Invalid nonce types are refused defensively. Threshold/share
+counts require exact integers; RNG callbacks must return the requested
+number of bytes. The RNG-length check does not establish RNG entropy.
+
+**Fixed, security (#228).** `wcm.cli` (`_load_manifest`, `_read_json`),
+`wcm.server` (`build_kbs_from_env`), and `wcm.provisioning_wire`
+(`loads_strict`, `json_object`) now share a strict JSON loader that refuses
+duplicate object keys, `NaN`/`Infinity`/`-Infinity`, and overflow float
+literals (`1e400`), and `build_kbs_from_env` validates the shape of
+`WCM_KEYSTORE_FILE` (strict base64 via `validate=True`, so line-wrapped or whitespace-padded key strings are no longer accepted and raise a `ValueError` naming `WCM_KEYSTORE_FILE` and the offending `weights_hash` entry) and `WCM_TRUSTED_MANIFEST_IDENTITIES_FILE`
+(string array).
 
 **Fixed.** A certificate that loaded but did not parse further made quote
 verification raise instead of deny. cryptography parses names, extensions and
@@ -50,6 +148,24 @@ chain had verified. Where `AzureSnpVtpmVerifier`, `QuoteVerifier` or
 `verify_and_release` after the challenge nonce had been consumed; no key was
 released. Each is now a denial whose reason names the exception type.
 
+**Changed (#226).** `KeyBrokerService.__init__` now requires exact `int` values (rejecting `bool` and `float`) and enforces positivity/non-negativity for `challenge_ttl_seconds`, `max_attestation_cache_age_seconds`, and `renewal_decision_ttl_seconds`, and `_normalize_platform_instances` raises a specific error when given a bare `str` or `bytes` instead of a collection.
+
+**Fixed, security (#238).** Reject malformed consistency roots rather than
+accepting equal short or empty roots as a consistent log. Bind tree-local
+inclusion proofs to the actual tree size. Validate inclusion proof hashes and
+paths in the shared reconstruction helper so the exported monitor verifier
+refuses malformed nodes instead of raising a concatenation error. Reject
+empty claimed roots and failed reconstruction explicitly; the failure sentinel
+must never compare equal to an empty claimed root. Inclusion checking still
+requires a trusted tree head; it does not authenticate the head's signature.
+
+Preserve bytes, bytearray, and memoryview hash/leaf inputs, list/tuple proof
+paths, and non-Boolean integer subclasses for indices and sizes. Normalize
+hash material before combining it. Boolean indices/sizes, invalid hash lengths,
+and truncated or excessive proof paths remain rejected. These rules cover
+leaf insertion, proof generation, shared reconstruction, and both inclusion
+and consistency verification.
+
 **Fixed.** `KeyBrokerService.verify_and_release` turns an exception raised by
 its configured CPU quote verifier, GPU report verifier or GPU revocation check,
 or by reading a verifier's result, into a failed check (`cpu_quote_verified`,
@@ -60,6 +176,24 @@ evidence carries and raised `UnsupportedAlgorithm` on one whose curve
 cryptography does not support.
 No key was released in any of these cases.
 
+**Fixed, security (#240).** `EnclaveSession` now refuses an integer, empty or
+non-bytes-like `key`. `bytearray(key)` read an integer as a length, so
+`EnclaveSession(32, ...)` silently held an all-zero 32-byte key, and a list of
+integers was accepted as key material. Non-string `parse_cadence` errors report
+only the input type, without echoing potentially sensitive values.
+
+**Changed (behaviour, #240).** `cadence_seconds` and `max_operations` now require
+exact positive integers; fractional values that worked before now raise.
+`parse_cadence` matches ASCII digits and ASCII whitespace only: Unicode digits
+(hardening, since both spellings parsed to the same number) and non-ASCII
+whitespace such as a no-break space, which previously parsed, now raise, so a
+manifest carrying such a cadence string is no longer accepted. Boolean polling
+intervals are rejected. `bytes`, `bytearray` and `memoryview` keys are all
+accepted; the session copies the key into its own buffer, which creates an
+additional copy of key material.
+
+- Validate challenge nonce/timestamp intervals in `wcm.broker_receiver.BrokerReceiver.provisioning_report_data` and enforce strict `namespace`, `epoch`, `context`, and `admit` validation in `wcm.provisioning_state.OwnerEpochStore` (#241). Passing `bytearray` or `memoryview` as `context`, or numeric `0`/`1` as `admit`, now raises `ValueError`.
+
 **Fixed.** The evidence JSON parses in `AzureSnpVtpmVerifier` (the bundle and
 the HCL runtime claims), `JsonQuoteParser` and `NvidiaGpuVerifier` raised
 `RecursionError` on deeply nested JSON instead of denying. Where
@@ -69,6 +203,31 @@ the HCL runtime claims), `JsonQuoteParser` and `NvidiaGpuVerifier` raised
 released. Each is now a denial whose reason names the exception type
 (`JsonQuoteParser` raises `QuoteFormatError`, which `QuoteVerifier` turns into
 one).
+
+**Fixed (#257).** Runtime-record signing and verification reject boolean and
+other non-integer sequence values. Chain verification no longer treats `true`
+as index 1, and signing refuses a malformed previous sequence. Valid integer
+records retain their existing signed bytes and verification behavior.
+Construction and deserialization also validate sequences: Boolean/non-integer
+values raise `TypeError`, and negative values raise `ValueError`, before a
+caller can invoke verification.
+
+**Validation and maintenance.** Add bounded custody lifecycle sequences (#248)
+and composed platform-gate tests through sealed key release (#219). Validate
+universal dependency-lock changes in CI (#249), preserve supported-platform
+coverage when updating locks (#267, #265, #266), update tooling dependencies
+(#220), and refresh pinned workflow actions (#250, #261, #268). These are
+software regression and build checks, not additional live hardware validation.
+
+**Build dependencies.** Regenerate the reference KBS runtime and build locks
+with `python/tools/gen_kbs_lock.py` for this release. All artifacts retain
+SHA-256 pins, the declared dependency bounds and the Linux/Python 3.12 image
+target. The runtime update includes FastAPI, Starlette, Pydantic, cryptography
+50.x and Uvicorn; FastAPI also adds `opentelemetry-api`. Rebuild and reapprove
+image/launch measurements when adopting these dependency versions.
+
+**Thanks.** Thanks to @noah-ing, @drk-ram, @dinakarjs, @patschmittdev,
+@rajnisht7 and @imran-siddique for code, tests and review included in this release.
 
 ## 0.33.1 - 2026-10-19
 

@@ -55,6 +55,7 @@ from ._seal import SealError, open_sealed
 from .attestation import CompositeEvidence
 from .models import TrustedTimeSource, WeightCustodyManifest
 from .renewal import (
+    _parse_renewal_pin,
     REQUIRED_RENEWAL_CHECKS,
     RenewalDecision,
     evidence_identity,
@@ -97,7 +98,7 @@ class StopFloor(str, Enum):
     none = "none"
 
 _CADENCE_UNITS = {"d": 86400, "h": 3600, "m": 60, "s": 1}
-_CADENCE_RE = re.compile(r"^\s*(\d+)\s*([dhms])\s*$")
+_CADENCE_RE = re.compile(r"\s*([0-9]+)\s*([dhms])\s*", re.ASCII)
 
 
 class KeyWipedError(Exception):
@@ -149,7 +150,11 @@ class RenewalDenied(ValueError):
 
 def parse_cadence(text: str) -> int:
     """Parse a cadence like ``"24h"`` / ``"15m"`` / ``"30s"`` / ``"1d"`` to seconds."""
-    match = _CADENCE_RE.match(text)
+    if not isinstance(text, str):
+        raise ValueError(
+            f"invalid cadence type {type(text).__name__}; expected a string such as '24h'"
+        )
+    match = _CADENCE_RE.fullmatch(text)
     if not match:
         raise ValueError(
             f"invalid cadence {text!r}; expected an integer with unit d/h/m/s, e.g. '24h'"
@@ -242,9 +247,13 @@ class EnclaveSession:
         now: Optional[Callable[[], datetime]] = None,
         on_stop: Optional[Callable[[], None]] = None,
     ) -> None:
-        if cadence_seconds <= 0:
+        if not isinstance(key, (bytes, bytearray, memoryview)) or not key:
+            raise ValueError("key must be non-empty bytes-like")
+        if type(cadence_seconds) is not int or cadence_seconds <= 0:
             raise ValueError("cadence_seconds must be greater than zero")
-        if max_operations is not None and max_operations <= 0:
+        if max_operations is not None and (
+            type(max_operations) is not int or max_operations <= 0
+        ):
             raise ValueError("max_operations must be greater than zero when set")
         self._key = bytearray(key)
         self._cadence = cadence_seconds
@@ -272,6 +281,7 @@ class EnclaveSession:
         now: Optional[Callable[[], datetime]] = None,
         on_stop: Optional[Callable[[], None]] = None,
         transport_private_key: "Optional[X25519PrivateKey]" = None,
+        expected_renewal_public_key_b64url: Optional[str] = None,
     ) -> "EnclaveSession":
         """Start custody from a KBS ``ReleaseDecision`` that released a key.
 
@@ -281,12 +291,31 @@ class EnclaveSession:
         public half the quote bound. Without that key a sealed release cannot
         start custody.
 
+        Always authenticate the initial release. To require a specific broker
+        and signature profile, provision the complete expected renewal public
+        key independently. Pinned releases must also bind the supplied manifest.
+
         Reads the cadence from ``custody.attestation_cadence`` and the floor from
         ``release_policy.trusted_time_source``. ``max_operations`` (the op-count
         anchor N) is a deployment parameter, not a manifest field yet (SPEC.md
         open question 8.9 residual), so it is passed in explicitly.
         """
+        renewal_pin = getattr(decision, "renewal_public_key_b64url", None)
+        if expected_renewal_public_key_b64url is not None:
+            _parse_renewal_pin(expected_renewal_public_key_b64url)
+            if renewal_pin != expected_renewal_public_key_b64url:
+                raise ValueError("cannot start custody: unexpected renewal public key")
         released = getattr(decision, "released", False)
+        # The cadence and time floor come from the manifest. Validate that
+        # binding before unsealing. Only legacy unpinned releases may omit it.
+        released_manifest = getattr(decision, "manifest_hash", None)
+        if released and (
+            released_manifest is not None or expected_renewal_public_key_b64url is not None
+        ):
+            if released_manifest != manifest_identity(manifest):
+                raise ValueError(
+                    "cannot start custody: the manifest is not the one this key was released against"
+                )
         key = getattr(decision, "key", None)
         sealed = getattr(decision, "sealed_key", None)
         if released and key is None and sealed is not None:
@@ -301,24 +330,14 @@ class EnclaveSession:
                 raise ValueError(f"cannot start custody: sealed key did not open: {exc}") from None
         if not released or key is None:
             raise ValueError("cannot start custody: the release decision has no key")
-        # The cadence and time floor below come from *manifest*, so it has to
-        # be the manifest the KBS released against, not a copy with a longer
-        # attestation_cadence.
-        released_manifest = getattr(decision, "manifest_hash", None)
-        if released_manifest is not None and released_manifest != manifest_identity(manifest):
-            raise ValueError(
-                "cannot start custody: the manifest is not the one this key was released against"
-            )
         return cls(
             key,
             cadence_seconds=parse_cadence(manifest.custody.attestation_cadence),
             trusted_time_source=manifest.release_policy.trusted_time_source,
             max_operations=max_operations,
             weights_hash=manifest.weights_hash,
-            manifest_hash=getattr(decision, "manifest_hash", None),
-            renewal_public_key_b64url=getattr(
-                decision, "renewal_public_key_b64url", None
-            ),
+            manifest_hash=released_manifest,
+            renewal_public_key_b64url=renewal_pin,
             now=now,
             on_stop=on_stop,
         )
@@ -373,7 +392,12 @@ class EnclaveSession:
         protected watchdog to bound execution and terminate hung cleanup.
         Supervise/await this task so shutdown failures are not lost.
         """
-        if not math.isfinite(poll_interval) or poll_interval <= 0:
+        if (
+            isinstance(poll_interval, bool)
+            or not isinstance(poll_interval, (int, float))
+            or not math.isfinite(poll_interval)
+            or poll_interval <= 0
+        ):
             raise ValueError("poll_interval must be finite and greater than zero")
         try:
             while self.tick() is SessionState.holding:

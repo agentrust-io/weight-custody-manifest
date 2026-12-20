@@ -95,12 +95,22 @@ from ._hw_providers import (
     select_cpu_provider,
 )
 from .kbs import KeyBrokerService, ReleaseDecision, CheckResult
-from .renewal import RenewalDecision, manifest_identity, evidence_identity
+from .renewal import (
+    HYBRID_RENEWAL_ALGORITHM, RenewalDecision, evidence_identity, manifest_identity, renewal_public_key,
+)
 from ._seal import (
     generate_transport_keypair,
     seal_to_public_key,
     open_sealed,
     SealError,
+)
+from .hybrid_seal import (
+    HYBRID_TRANSPORT_PROFILE,
+    HybridTransportPrivateKey,
+    generate_hybrid_transport_keypair,
+    hybrid_transport_binding,
+    seal_to_hybrid_public_key,
+    open_hybrid_sealed,
 )
 from ._quote_verify import (
     QuoteVerifier,
@@ -206,7 +216,7 @@ from .conformance import (
     score_results,
 )
 
-__version__ = "0.33.1"
+__version__ = "0.34.0"
 
 __all__ = [
     "__version__",
@@ -290,6 +300,8 @@ __all__ = [
     "select_cpu_provider",
     "KeyBrokerService",
     "ReleaseDecision",
+    "HYBRID_RENEWAL_ALGORITHM",
+    "renewal_public_key",
     "RenewalDecision",
     "CheckResult",
     "manifest_identity",
@@ -298,6 +310,12 @@ __all__ = [
     "seal_to_public_key",
     "open_sealed",
     "SealError",
+    "HYBRID_TRANSPORT_PROFILE",
+    "HybridTransportPrivateKey",
+    "generate_hybrid_transport_keypair",
+    "hybrid_transport_binding",
+    "seal_to_hybrid_public_key",
+    "open_hybrid_sealed",
     "QuoteVerifier",
     "QuoteVerification",
     "TrustStore",

@@ -26,6 +26,7 @@ import pytest
 
 from wcm.conformance import (
     CODES,
+    ResultsFormatError,
     COVERAGE_NOTES,
     DECLARED_ONLY_LEVELS,
     DIAGNOSTIC_ONLY_CODES,
@@ -377,3 +378,54 @@ def test_verdict_is_hashable_and_frozen() -> None:
     assert hash(verdict)
     with pytest.raises(Exception):
         verdict.code = "WCM-L1-0002"  # type: ignore[misc]
+
+
+@pytest.mark.parametrize("payload,reason", [
+    (None, "results document must be an object"),
+    ([], "results document must be an object"),
+    ({}, "results must be an array"),
+    ({"results": None}, "results must be an array"),
+    ({"results": {}}, "results must be an array"),
+    ({"results": [None]}, "results[0] must be an object"),
+    ({"results": [[]]}, "results[0] must be an object"),
+    ({"results": [{}]}, "results[0].id must be a nonempty string"),
+    ({"results": [{"id": None}]}, "results[0].id must be a nonempty string"),
+    ({"results": [{"id": False}]}, "results[0].id must be a nonempty string"),
+    ({"results": [{"id": 42}]}, "results[0].id must be a nonempty string"),
+    ({"results": [{"id": []}]}, "results[0].id must be a nonempty string"),
+    ({"results": [{"id": " \t\n"}]}, "results[0].id must be a nonempty string"),
+])
+def test_external_result_identity_errors_are_diagnostic(payload: Any, reason: str) -> None:
+    with pytest.raises(ResultsFormatError) as caught:
+        score_results(payload)
+    assert str(caught.value) == reason
+
+
+@pytest.mark.parametrize("conflicting", [False, True])
+def test_duplicate_known_result_cannot_replace_an_answer(conflicting: bool) -> None:
+    vector = VECTORS[0]
+    first = {"id": vector["id"], "verdict": vector["expect"]}
+    second = dict(first)
+    if conflicting:
+        second["verdict"] = "reject" if first["verdict"] == "accept" else "accept"
+    with pytest.raises(ResultsFormatError, match="repeats vector ID"):
+        score_results(_results([first, second]))
+
+
+def test_duplicate_unknown_ids_are_refused_even_when_a_level_is_selected() -> None:
+    rows = [{"id": "future-vector", "verdict": "accept"}] * 2
+    with pytest.raises(ResultsFormatError, match="repeats vector ID"):
+        score_results(_results(rows), level="L4")
+
+
+def test_valid_external_results_keep_their_identity_and_are_not_mutated() -> None:
+    import copy
+    payload = _results([
+        {"id": v["id"], "verdict": v["expect"], **({"code": v["code"]} if v["expect"] == "reject" else {})}
+        for v in VECTORS
+    ])
+    before = copy.deepcopy(payload)
+    report = score_results(payload)
+    assert report.ok
+    assert payload == before
+    assert {o.vector_id for r in report.levels for o in r.outcomes} == set(IDS)

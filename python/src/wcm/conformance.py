@@ -1006,6 +1006,10 @@ def run_reference(*, level: Optional[str] = None) -> SuiteReport:
     )
 
 
+class ResultsFormatError(ValueError):
+    """The submitted results cannot be associated with individual vectors."""
+
+
 def score_results(results: dict[str, Any], *, level: Optional[str] = None) -> SuiteReport:
     """Score another implementation's results file against the vectors.
 
@@ -1019,9 +1023,21 @@ def score_results(results: dict[str, Any], *, level: Optional[str] = None) -> Su
     A vector with no entry counts as a failure rather than being skipped: silence
     about a vector is not evidence of passing it.
     """
+    if not isinstance(results, dict):
+        raise ResultsFormatError("results document must be an object")
+    entries = results.get("results")
+    if not isinstance(entries, list):
+        raise ResultsFormatError("results must be an array")
     reported: dict[str, dict[str, Any]] = {}
-    for entry in results.get("results", []):
-        reported[str(entry["id"])] = entry
+    for index, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            raise ResultsFormatError(f"results[{index}] must be an object")
+        vector_id = entry.get("id")
+        if not isinstance(vector_id, str) or not vector_id.strip():
+            raise ResultsFormatError(f"results[{index}].id must be a nonempty string")
+        if vector_id in reported:
+            raise ResultsFormatError(f"results[{index}].id repeats vector ID {vector_id!r}")
+        reported[vector_id] = entry
 
     vectors = load_vectors(level=level)
     live = live_tier(vectors)

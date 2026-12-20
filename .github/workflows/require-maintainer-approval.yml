@@ -1,7 +1,7 @@
 name: Require maintainer approval
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
     branches: [main]
   pull_request_review:
@@ -13,8 +13,9 @@ permissions:
 jobs:
   gate:
     runs-on: ubuntu-latest
-    # Reads the PR and its reviews, then fails the job if no maintainer
-    # approved the head commit. It writes nothing, so no write scope.
+    # Read-only fork workflow: no checkout, secrets or write token is needed.
+    # PRs can change this workflow, so protected CODEOWNER/current-push review
+    # remains the independent merge boundary. This gate supplements those rules.
     permissions:
       contents: read
       pull-requests: read
@@ -28,7 +29,8 @@ jobs:
               owner: context.repo.owner, repo: context.repo.repo,
               pull_number: context.payload.pull_request.number,
             });
-            // Read only reviewed base-branch data. Never execute or read policy from a PR head.
+            // The workflow is PR-controlled; the maintainer policy is not.
+            // Read policy only from the reviewed base, never from the PR head.
             const readPolicy = async ref => (await github.rest.repos.getContent({
               owner: context.repo.owner, repo: context.repo.repo,
               path: '.github/maintainers.json', ref,
