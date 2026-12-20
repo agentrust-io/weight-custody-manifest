@@ -1,0 +1,25 @@
+# Compatibility-only overlay, installed after requirements/dev.txt with --no-deps.
+# This is not a standalone environment lock and does not replace universal locks.
+# CPython 3.11 ABI3 wheels support the 3.11-3.13 SDK test range.
+# Hashes: https://pypi.org/pypi/cryptography/51.0.1/json
+# Use --only-binary=:all: --require-hashes; source builds are intentionally excluded.
+# pyOpenSSL 26.4.0 in the base lock excludes cryptography 51. The compatible
+# test-only overlay uses 26.5.1, which admits cryptography >=49,<52.
+# Hash: https://pypi.org/pypi/pyOpenSSL/26.5.1/json
+pyOpenSSL==26.5.1 \
+    --hash=sha256:4bac4bdf7c4a8004318afbf6291b0a67da0ac5c83c70a277215cd7a846f5df1c
+cryptography==51.0.1 \
+    --hash=sha256:bd30acaa76c9f3a0037cb2a9250558bf207b98b9fc97dc1322654986f8a789c2 \
+    --hash=sha256:ebbced27e4707c8871ba65533b3375a2686592f14a5e928d8006ecce8d548c95 \
+    --hash=sha256:3014ecec309c8d55716d36d0541d18f0bfaf6194e3651b3d4b0a9fe56163e2f7 \
+    --hash=sha256:da039a0be9bf0d9f45d9993dc73335791f254049fb0acedf83b8af86d6dd99d4 \
+    --hash=sha256:fe98363c62de07fa9ac1644432df4981eeefede15d14284b75dd365493b0a4dd \
+    --hash=sha256:5aab91224c3816f77309554a2ffa0d00df12c335fee028e17d448678a2bd71c3 \
+    --hash=sha256:b1748ebfe8a32c2540eccc4e6924f7029f8f689d5edf4a76121b00ce66c40198 \
+    --hash=sha256:17805e0fa1d90997b0841d4091e7f96b333af9ad5807f6dfee3ea2e630f5ed54 \
+    --hash=sha256:51cc4746ce08b4c6eb6d923e2951e020f4caf4f42a9859a9e24a6fa9ca448536 \
+    --hash=sha256:aed7bd2c5880af4e8dca50e56433c2f796a024fd6320f6eec904e228fccecae9 \
+    --hash=sha256:4378e87a8501905bbc787de83e54bc6e443e414733a761d121f565d6627d75ac \
+    --hash=sha256:cd58d026106a02004e3ddb0e4c117ae6dcd84efb2db406d5732e6410580d5dc9 \
+    --hash=sha256:4cff43c6fde29acf0466adca952a9be5832e08fc4486d2e2bc500578b15c4854 \
+    --hash=sha256:4f5bfcf5736c4ab02a0fe25ae0fd1f9fc4153632e52bbe4a6f61a2cdd89d8ebe

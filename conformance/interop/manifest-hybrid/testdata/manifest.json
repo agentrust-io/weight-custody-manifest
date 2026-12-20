@@ -1,0 +1,124 @@
+{
+  "manifest_version": "0.1",
+  "weights_hash": "sha256:4a1c9b024a1c9b024a1c9b024a1c9b024a1c9b024a1c9b024a1c9b024a1c9b02",
+  "builder": {
+    "identity": "interop-builder",
+    "signing_key": "hybrid:06d8fe63537e39025b1ea88bd1455513b1ff7ae826b069bdff6c9a25ee679dc4"
+  },
+  "release_terms": {
+    "license": "customer-deployment-agreement-ref:CDA-2026-0091",
+    "permitted_derivatives": "fine-tune-only, no re-export of base weights",
+    "permitted_environments": [
+      "example-attested-enclave"
+    ],
+    "jurisdiction_restriction": "US, EU"
+  },
+  "release_policy": {
+    "required_assurance_tier": "hardware-attested",
+    "physical_hardening": "not-required",
+    "trusted_time_source": "secure-tsc",
+    "memory_fingerprint_challenge": "not-required",
+    "required_hw_platform": [
+      "amd-sev-snp",
+      "nvidia-cc-gpu"
+    ],
+    "required_gpu_measurement": {
+      "rim_pin": "nvidia-rim:driver+vbios golden measurement id",
+      "note": "GPU attestation report is a separate evidence chain from the CVM report; verify both plus the serving-image measurement, bound by a nonce echo (SPEC 3.2)"
+    },
+    "tenancy": "shared",
+    "required_serving_image": {
+      "signer": "ed25519:builder-key-placeholder",
+      "release_rule": "prefer-current: refuse a retiring image when a current one is available; require signed/attested time for retire_after, never the host clock",
+      "accepted_measurements": [
+        {
+          "measurement": "sha256:5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d5e2d",
+          "status": "current"
+        },
+        {
+          "measurement": "sha256:6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e6f3e",
+          "status": "retiring",
+          "retire_after": "2026-07-16T00:00:00Z"
+        },
+        {
+          "measurement": "sha256:70af70af70af70af70af70af70af70af70af70af70af70af70af70af70af70af",
+          "status": "revoked"
+        }
+      ],
+      "note": "key decrypts only under a builder-signed serving stack whose measurement is current or retiring; status:revoked hard-fails immediately"
+    },
+    "key_release_mode": "attestation-gated",
+    "replay_protection": "kbs-nonce-required",
+    "attestation_revocation_check": "live-per-release, max-cache-age: short-window",
+    "revocation_authority": "builder-and-custodian-joint",
+    "sovereign_profile": {
+      "enabled": false,
+      "revocation_authority": "quorum",
+      "note": "when enabled, no single party (builder included) can revoke or dark the model unilaterally"
+    }
+  },
+  "custody": {
+    "custodian": "interop-custodian",
+    "custodian_type": "custodian-hosted",
+    "kbs_image": {
+      "measurement": "sha256:abcd1234abcd1234abcd1234abcd1234abcd1234abcd1234abcd1234abcd1234",
+      "signer": "ed25519:custodian-key-placeholder",
+      "note": "the key release service runs in an attested enclave in every profile, operator-hosted included"
+    },
+    "enclave_id": "did:example:enclave-04",
+    "attestation_cadence": "24h",
+    "kbs_attestation_cadence": "24h"
+  },
+  "base_confidentiality": "confidential",
+  "deployment_model": "builder-to-customer",
+  "signatures": [
+    {
+      "role": "builder",
+      "signer": "interop-builder",
+      "algorithm": "hybrid-Ed25519-ML-DSA-65",
+      "key_id": "06d8fe63537e39025b1ea88bd1455513b1ff7ae826b069bdff6c9a25ee679dc4",
+      "key_type": "software",
+      "signed_at": "2026-12-04T20:19:53Z",
+      "signature_value": "",
+      "classical_signature": "m8LNmanw9rWEal1lg6BYBeECGchn4ra6GX7MzcZx5hJ-9ryeBwYZySPoCtBu8hGBN9Dk25_tE7bajJcXY1kIAw",
+      "pq_signature": "l8jbsgIRmuFmpWr8U78sihRvMSNGE1OcbqfPl6myBA1hOKmWvUDXAJM3qMJSEvp8p983witbU5puOzVdoKn3xsx5xjtlS7RM7HnIWoJfFgTxxJKHX5tEdatRhiLlWZi412BpsspKht_joPwK7DRjdaBUe-oLrC3BE8fIOguuNZ3C3bs7uuqLqWMqnRszeYb13pxHrfPEkbp57nYudggZtniWXYtxFf8pkM6NeX_zd3cbKRaUDiIoG7DCSkp1KmQKTLpaTKkLbyeRqqB7Ta4zcRnr5FuVPjI89F0hqJE0FQcgxpXKRHTlKTYnSOqzm-Sxvy4uYvoty7SVKnx3NgX1MBAXTbGBOP_n1YSj4bREVFH4m9yRNltDl2tdc55llyP_SNvtoFInyvjnyeNi134SCJY7G0cz4zUnmaKWeWIEsUk5-_bmeRRPXJPjby5nTwFYIbokol9GTivdKZHBgqWP0tvqDJULHRybYhXP4c-xKZE7yTsHg9UZbfSFYkwRfmVyyAOx-OJhlycmpGMkeOzrUJsYGIQnQiyznezr8aDzVtFLQ85FFN3iLdYlv1hM9RBkyFMY1PlcXanWxaOn50u5-m5L8FD0uoUdH5129iGOWDRyfUGqViHJ6ryVNwwub1-EansrCQX3ReELFwafZCmNc5ohagonZheVz5axRrWyVjzKeIDBOddJcDAggvgesGxx09KTb7RTuTZagXmsORGL_D2IGJQgaaEljzKPuPIRvHqF1bq-APaLL2XJ1P_KakFz8K8Eeg2wHWsDml6nEUUweeijz8Lu9nMYbuMLZmTqdfu7_uoQOfM70mGwTPqeY-0_EdXElEK-9XaI6vqg73KuoPX8j8BOZ8lSn5PV4dYd2K1ogwiegPNBisTj6OK8pKBhJaJqYYE4bmVSaSMEAwRc7VBg7F5IqU8nbBgY0D4PcBnBksS_GtmfZQyIy8d5_a6-VDxk6mBC5Ue4xZCtQ6Qre6vM0A7hW88lrHfrk77q4cqJsbgu4ccoLyQ-08JD1f_xsYnWhmKDxtWgjiCwPbIFLIYNS5y1pMgCMx5ZXKkZyB4Y5syD2XKji7TsY_nVUwKcDdw1YO7t8YvbfbpVD13JmYdC1F7Gwu4csP4DWICOG55VjNYV0QOBON7q1Lgrdn2AlxDjZUnN2me91ZGYXBFbquXiI40hAchnU9HnpFLFhSsmBNiF4nMkd3FqxMs-B-2S8YUGDyQua1ZKZOX4scWbZ8ZGEzCQeQcHzhLe-KpDErgGc-BMVsk5DePVZK5WN_H45eyx5hZVtzAR5XvNlGhgbfl3YgoTXj770x7QCiipKY5uQM0NqX3aaBTFnSVLz24ZMpOACtQYbJCpIYOj0-DhG2A7pRK7ZMl-edBJQW3TWWkLXGApHNxWZy8Qzk-HGXHBr3S4ey-vd9utysFN0RQSU4XSego6aT246R-MM5RauGaTyVJE9KSHycNayEfqnYhEpv2rSQVbAdM5V1vV9iQxTfRKop26rumqRKak2LZHeeNNZf623GLEzyB7KOxrxdqwrvLpSgiOui_N7i1pP0Y7VuhszBvm3T9J-zozhz8zvXE3YhVdGxAu-j1q11YqdMfU_7dT3oAJHPBI-rnnHBCYoWRCD4FY31IBaXPtNBJMjr2MamkofNspOkR9ZkMLEHNGgSn303b7mXaCzUL0hf0H43VlS_Mc6JVQusH2d3NQEditf9fdGhYVIiFFYN5wZnJydJdCNzaMbKcEVPwTEoGYhhtArbbGo3ZkblIi_w-U0fMSQhceLBtYh5O4EO6jdLsAV4igPnA74AuYc9JVrlNRMQxmcf2YU8xISYvZ56p7n8riWyhbrs1Za1SToYjKSsg0YYwT0SqUkwfoCA7FlbmS2J1mOp2z59oKVx_P4mfnw3J2HUaT1MfmOFhm-7kQaSLgs2vrdm_5OXUHwDCKPbb6movU2SSeII23kKTlUiCaA8eXFRccQFPnuOzChx9q7g2XR2QdXZxDi6s067uhRv3gyX-YYANw031e71QlE2275wu7Ct8c65vs-MSs6ckY5pkweh0c-gxFb0BEmnB0Z7bYNFAU-3myaLO5qNQMhqVMWFHTYBWItQ1IzUP_P4SwiL0jQhUhzAKJjSyRNssYTBSuPhkheo7dh3fqKBl6v2Yi_Rjaij76WqcferJuygOPMiwUPKd5FHT9SBzCLAWjLWCnJbe5rvRfHvPJm2K5aYeko_o31-G6ZI0Cio5JjRqV6Tm1YspEkNABlPHYJkoPqLOSODJbmKAvc9bdKzz01SvSlUAnLwBiXM4oVXMSzdQCs1f5jMdd-0xwgUtnSwpE46P2XwuJA9MpD_58A9VPJSSKws3mUbk9Va4etrdR5XFALS7GPT7EgjjRRq3or3I9Mkcy1zqfoAPIJ9qzrJw8D__97o_GqttuZ91xQhCo9nRTo8Qn0ZioHkWIanOMUmXHOlfSTzNWA7m6TXn5guwOOPuTvLl9kaZhM8C3ZgRbPi4-1PM7IgsYiQSr1xv5V5ypeEO6hccChOzuqAlWmuvOCioqs23-BLZT0QSMKuTN2hx9L3pTCoCUA62GsseDTlIOgxA6vPgktSwOn9L7R4He3kiv_HgbdZwYvfCF4HezQL3tx6oTseC2-a0jw7O1ety26VwAxfVhBaLmXS8ga7TzzT8rSVFZwZXj19LWFXpTdl2pqJaA_vnWBz9UHyK4rNOV94cQbhcGkNborkhyz_irwEJ7J8YaNo_s6yuzfBu6wCS__2_PXJen7h4v_O95OYSLDMJiTtCCDhBFVNuzouPcQkgV-lSmyUIs1gv6a8jkLZwq7eNscAGnn0KkvTEDIBY30syNu1ZCkKsaqlhk25aP3t9BeAJjpghBXpwBdbbP8rm75AFWhSsLNRrDVOcWFNEvqmpmdgjoZiiH90CB5PwCw0ebMr3wIXnYljIECbikjLYOMl4rbSX_79Hq8V-Jd2COXvC4tWsltf20prjBlCGR2v9yM69qW6fU5omsUsCnhhtxwSGyVY6tTPDIbZV9Y8Qj28w5i3qnrW-ZowFRUHtjitHYlOmLJwgettmoxUgc5oYEehRxsMV4sBymmUiN_Tcxeh1q_9o8CzmJ4YZTYmFjUeq41hCFcRZtiHlUQjEq7BABd_aaf7Rn7MZ4V7OPHpdfFKHGyCMh-KN19lH1IRNC9STg10yCBPgShHxbpdKmiNwZiiVPvd6yQWJLUlE3xtZ0O3YRlzuG4-qx4x8QLQcGBFGjKx7SkgVOeZkdhnqsyfIbI8qIv47m2NAoV0HuV3qN9PJxn6t8iY_VbuLibXyGngK6-9yfVThW8p_Gs78CQr0xsSCJLwqfHpIzCp_z1BNoWBUlOGNPxOet2svrlFdi9yYr6G_I48eaeN6VJ-ksbzmnoxCaMlluDxQEwrrW_dEoWdKms245k4czmg3Qfpzeg4Ft-IBA8nyGURySFpfEMMbXN6h1qeMcpIGnFkNtX-wQCEhemhszYPmJg4HsdA4qv8WV-nc17B0FYObvjWTozB4pN7rd3bvnyCxx0ZawM8BcnvVDg5ZsSYR7ZCbqQAmffpL2VaF_Bl_zvAJggut_edaNS8zGsdsfBbBpoUg9DP1pJfs0sEcsMx5Unf_gTBans3pAvb0kGdzgrWWf3HCa3pS6d8N0tMXS52s8yFslLoXL67qw1g130RQsRTKLHdE5gQMTF9E05FJ_kg_W1NW8vFNfpyl-HcF9RqDI4W365c0pLiujaIMHLnHrLU5vZFSiLZqAZVn-CYasx6fVEaW0upTWeY29KFbaDXuMMlJhgkOgeq5WgdyL8qW0ZmCrx6Dj41S9Sr_r_QUUkI86XQvlSEgaxyeRdGJS2pNYwjXGmBbEtsKT-o1-f_RsXDMIAQYTAeIsGL09aSsONWQft_WXLLMzlgoMJ-Vc87IHxIKUJJles-U7vnt7d4_xOhDjfV4mzs6cRzAGoxuk2DXOs1RgeCR9pZBgVETll4mGWqZ7tATE8p0kMmJwO8Y2__lx0v5v_sdtCt0or1CBJUZAD9XKhXC5DAuFwhWePk_jiB7fcMjcN03YjgsUz5YGXrWjjRglEK26ep4cIdEceRw5CZ_7LztPKLhAFUKCgYLJ3wXdEZWhGJ8wWgXULJO6WgZZDK_Um17HwqPOqrTSFQBYOmYKBkim-TA7V0WFb-25FhfS-PKMBammvpdreKIaEghrxmLmfP3Phtjd8zWYZfwZHyv6rK5_jGMYfBdPZbpoFVQ4vaDh0t9sJYFV-m8Yt2WVcFRR2T3neyomPOS-laCNtLNp7HbZayUk2hqZ7ENPEws15nOoEwvpZ-_MvkGS0Jssc3ke50gsdegCCStYXnF-g-IVHlq32tsoS1iOrbPD7gpLVVahqq3DBcHCxAAAAAAAAAAAAAAAAAAAAAAAAAAABwkPFx8j",
+      "signed_fields": [
+        "manifest_version",
+        "weights_hash",
+        "builder",
+        "release_terms",
+        "release_policy",
+        "custody",
+        "base_confidentiality",
+        "deployment_model",
+        "derived_from",
+        "rights_holder",
+        "provenance"
+      ]
+    },
+    {
+      "role": "custodian",
+      "signer": "interop-custodian",
+      "algorithm": "hybrid-Ed25519-ML-DSA-65",
+      "key_id": "0fb89e27e1612944e289378563614b36c779af6e6547b5e68e1fb03fd19d23ad",
+      "key_type": "software",
+      "signed_at": "2026-12-04T20:19:53Z",
+      "signature_value": "",
+      "classical_signature": "W3I5Vg2GvfqCNhISZ8PWnrDbqB3DeKC0YDXe-DAGk5vu7R-fAXEHfQ73c5NinmsNzW5AAjaD50yaVDxUekOmBw",
+      "pq_signature": "dsDGPsD7le_FgZvyDENpveJm-YZ2gzHEXuWCmrfRvGf5roGT5Ta_LPoI0R-855o7gge7X9Hct8d4MvW_6Uy4R82m2YsbAorf41RQjhiajfuT8sUFn2EpgvbLAuIvQsFnMNRuUoCc4bOUFR0zQpY5k5QNyKtOErpciYgIRZ_JACYZ-smL3JIA1WPLPAvlLovbZVX9BlaRy_OFoZDZrZ2aGqG85SK7vzNJOcvoQn8lrbTqOQX4VlzBS3hSYmYycl2D463pl27EYsYVXCRqX7H1vyHq02hrzjEaHWkzcSWLvTcyD10d2XJGzLfc-7rGJ01vgULfWFgnChaO0ztMJet1UU-eiIdNj99s6p_NJWonofLPZnieRG2hjujNaq0NJvBNMjlzxEaHmm3if6QgQ1EN04KgveyGBa27CYXZwVsqk6m9AyLfyUY8-7RgzTu7qnDt8pHO4cGx5h3iF_2oNPg5Sz9kVALqhUJkBToDK23aNKBy7rFnPONA1js59kSP-44P83rQ6BcURPHI_MeW1Bgv8pQTBdbSP4nxyI6z2nq3h0L61WJiDi8gTsmvG1nWazR1at4cFV7EWU16YBEyw5qQNx-0bvhkKE18R_3Wf_WVGQZLNltxLtI3X03oqYO9QqrJAJivUbw_-PM1y2-Y3L5SWA1ib56YvcW3uZ9hqarCN7XVNUnZAdXXEN9kCGwf5s13zzEPnK9tUY5w8afvp7W309Fme-HWCsUaKKKDpNGOk7SC0b5LzmwSW4xqpO2Qx_ysZLnMjBXvgHLa80flBRPm3JXdbsNKpmBBYjCr63GkBdSKmpRN_TVNXjy1VFvJLWdZ9PSzldNiKFZ9ZnfqsmNMhY5VFd74S9v4wbNJfEf-EmN8FONwtPcPXjekw5P9KGpnaenm9dmXhI5BFx_1FW5tLtlvbEcnXz4aUTA7wm2-pucppHrjd_BDI63l0BysBP3da9m8q1s81r-FWl6Oiuh9Qx4o5xjAGHNBQfOa1aWGfXFefdBkk04g-YYA0qyeC1bwZR6qdOCIpXUKWh59YMdakI_SoM1v3DSaPkgASmlD91f5t3R1E_dGh--NM88wZctDuWgVMuOb3otsE_zRGCXu3vkCd77i-4nVQIJJeyvMLvmP4iNfbAVjLjgTjqzA7VWYeJ36z8YX_WmkupC2mpc_D8HeyC8q8jLKC2P3LCjQ8Zr8sbwgasayIlIhhhl5JNPxCtxGimdDK0rYLm5oA56Vp-IHZJJkUxV7z1LmPdhp_xU__ujyYAiDZVvhZlbphgCBTydSHXAQOLoADwmFgkWy_bGFXWpgGEPpeUDCnnmmPm_HA5CGJaPgDMUngPgOikFGzD-YEiztLx0DxP_p42ewUIXbzwTN1-S4dZ0s4JHmsVdKCv7uHvX16PO88kkCPdkunxB5RCOxX1m6bUKBBpWUNrj5yCxtIqNUbavFSxS1uqdlckG2Z83s6I3PVKFxyOFCZXz6ouiULyAcCxI6jvv1cxg11zdmYhxZwYKCXqsbHzOrEJ6E8JNbM-NTm_IBKXBnUDjFp1VLeqkTwMsvVOWKggMCc-kHwreXBo2HVUAWllI9L-pQRpRp_QnmsugwIoLoCS6DH74nQVFgt1PoUAyE_clIvlRc7q4sOV1rG_uJcjO6b1HWCCFaDLUZllNNaP_PJSyn1-2PjUcppyM3RikCevzXD66edZ_WF_CV1niX4abHfyrleD5-S1wlymjOWQ5vV3GIEb6tKGDhg10vEP5bdq5nFN26xzGkRQtSBKv3YmxM_K64EcW9ybKEjUVfMmrL6OwxTLLyc3625cm72Wv_ONkOnTUTCCkJdeb4o_20X8Hy3p9TDi3pksHET76g-KMIDb3L0tCKiIG883tv3z6YkuVXEkbZEMQlKNBumgsH-ixskYhY8g8HsOrVPja6eANcrcLCLvK4Z8JH4pxGsrr3S3skQIThxK2FmNTzP4zFlGs9Fb56k5TLOWFwiEVR2y-ruoqSbXz8hucMlCdMvi7hpL3ayaGs1uPC52gAhLNBnYPXNl4Z12jjAZz_9mGdXoHm70d6wPHNJck0emib5ubosXlweMPUFio5g1MUISCu624sxulmEqSrcrkIojN_1PKV1BcS4BZElJdeVfUTdcoQDd5OvYkUY77xkghUERfXlaY9nDg_MzxasA0XYaPsH_t14XMxMWzZCz4QaMRXYcsux9BRBJ6MzvuQNlxlM6higSrHHSkguUUn6WAbanAXAtc9B8awGKhKlxRPS-mbIztkWqjw1XvQz9B8827ebwZ7UcV64Nhk8BJf2_NMZMZODiHX2TtuBAe0cudp9V-IalZxZ1aUuMqv7KgxN3_2PUptAKR1MjuC12gEliOIcHPhUTBO1tobJdYQePPBhPBdSXt0WQPOV0fvpjF5t9kJErCe2aJlLtHwe4pSi9EueTq3apLqA_G4UIRKCdxj-pwkT-vefWQZGPfReRBTFkqeALXlllunMUkZ2PndwF6M9DCGnY5s0ey0UZDvpfhNVz2SWctrlFft3b9qE_ntNSiQPdPxYzEZ03OkbDwWcCP7M8WpDxBR_30uxf8GR7rL3obkEIb4HPhdxEzgyaI7skGYXc0bc8IkbTg1eZgGcc03kvbG6P2NLMZtKo2Z05np9VaHBYmrTIKQtAIumSzVECb79wGX2SFSE0ONWndX9BsYzjInWuvaFzFvQzg_XmaJdY31Wcsdx4KkVxXxMG-6tBk9pnzy8tSv9TbyFfijgBdfQvJd59Dj9qqIdafd9-J7Jk1r9uakULu8hU0fFhOvHNjz-PipTUq7IsAsCtLLtJg67qFM_exyGdbdzppCeD8jPtTOsBjqE5CvrogHGhPQa0ujs8zQGmWdf1tOuiDfO7aYXn53CssdLXtDDU9nOVEC6b5foDpTuHVJJQMbi2Ydl4SLixHIjGtZaMFvouxehTE1w8zYc0xL9Hiz3wUFhQv1-fLoE4Lr19mMxKIO_qCxaOAXrtHm4HEXCk3g7HChnbpbUqOOMqz3TDcwxyN5RJIfmhVFsfd-0YV7MD0WnZnYgoaT3KHziiiKuWLMdbMaXn1bOja09QrkO51UQePL-c7bVPZIcMW9lZkvS6dvtJsTlhiA1QRvQxagbyz79tIqZklXZdvtm57SXKuQNAd8qEoJ8EgSlkNVkP-8OJo5nj6Tq4UCVjKPpFifbGZlhnxZrLV-I1hL1S4nRWXL8qrxB5wxLVy_a6ZWaPSlLphwv2DWxVTNsJcBp9PTrts26lPyrOpfVCTNRObklJmww1CPBB0LMBPoE1jI8k8AHigCrRPasLI86gHjTLb4daT_xpbZDbm7VO3PRJahpH37Maj6SSJqbW-l1HN4JnCWP_eWu1VC_q8dW7ENoRq_gN0_T1K1BPc2RUY3hcqUgSufa_7PKutCs1X6uD_Bzl9vWlGlvVn2HDRi9V6G1OQywCpbwl9N-tGy8locLgeKB5nqv98xdaFwtceuB7Av6xvFc8W-5ZUnVM1xOkxktwODzTz78BGMgvHv7w3grd9Rkigkdm-JMW_nWZXha9QPfFxeYtDQFpb5yba9DT4g7xkAvLoUL7CLHOTciya4E3j91JEh12ev53rEzF9A-U5Kib0ODS6KEii6TFhjxxD9wUp0sbB-0xfb8K7E8Tlqg9_VOwvWG81S3Wnqkc7By09dS0PTiKxUNCQvq7pgEMOzIDX0aosWEutscruPqEEhkuvOP9jA875bHsl-E-kqc9AUkOGoxeX5zNyhbysUATTge6MRtVpQUbfMGU9lgxryd2q4fhAdfC4oNHbgt3jw94HJ_iXj6KNO4px0qgXlViLncFf5ze31j2kcXV0uT6wJFgcmrGdA4_bD8OYvambb60QHohfla-R5RzgmTgsNLZ9JUIl_0F0NV3DLbxlxT0gRpc2r0Bg8ZGcffNOL9OEexWGZSEwPbEfhaGJ6BBmJElbEL7r-bEde7M5ipDzvIUKtTN9gHIfEr_79bmbtYVAWv_bZlY2-uARRQifkASesMNC7zzTzgyLP9Xz2RIxVtWjGyhqRngWxHh4s33_z7lujQoVoejAAbxVKTCPfkBwDCsQ5FKtwd67OxrrVK2bPOF0wMUSz6HyJa7REKAYiURUyMl6Avnu7QggEPfyXhtXffSZJyjWDjFDQ0asArVF4TlYQyX7ddDlRy8RfnymwjL9qAwlLdL5oCNKnewZuufscPHumWtVtdgEkBn0kjjGG1_9HQa7eDbAX9yJvy57qjewN0pEgncNlp3scuOcmP3jya7lc4LkokDsaatvEYmpfNmJyTPpIfe_bQxTDRvztHhogKMLxC7SgQaLJA555HqjcqBEKkEMnOlNZYnCPyMoYNU9wk7nh4vAGDhGAiYyVlqDk6-9Ze3yam6i6w-QOICgxN11n7ovBwszmAAAACRIeJy80",
+      "signed_fields": [
+        "manifest_version",
+        "weights_hash",
+        "builder",
+        "release_terms",
+        "release_policy",
+        "custody",
+        "base_confidentiality",
+        "deployment_model",
+        "derived_from",
+        "rights_holder",
+        "provenance"
+      ]
+    }
+  ]
+}

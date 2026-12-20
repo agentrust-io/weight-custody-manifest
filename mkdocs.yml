@@ -48,7 +48,7 @@ plugins:
         releasing model weights only to an approved, attested runtime. A signed
         manifest binds encrypted weights to a release policy, and a key broker
         releases the decryption key only to a workload whose attestation matches
-        it. The reference SDK is Apache-2.0 and runs 97 portable conformance
+        it. The reference SDK is Apache-2.0 and runs 104 portable conformance
         vectors offline, which are a self-test and not certification. Against
         an operator who physically owns the hardware, WCM offers accountability,
         not cryptographic custody.
@@ -69,6 +69,9 @@ plugins:
         Guides:
           - reference-kbs.md
           - protected-runtime-evidence.md
+          - hybrid-key-sealing.md
+          - hybrid-renewals.md
+          - model-memory-integrity.md
         Project:
           - limitations.md
           - roadmap.md
@@ -110,6 +113,12 @@ nav:
       - Schema and conformance: conformance.md
   - Guides:
       - Reference KBS image: reference-kbs.md
+      - Post-quantum migration evidence:
+          - Overview: pqc-sources/index.md
+          - United States: pqc-sources/us.md
+          - European Union: pqc-sources/eu.md
+          - United Arab Emirates: pqc-sources/uae.md
+          - Additional UAE source coverage: pqc-sources/uae-coverage.md
       - Provisioned receiver service: provisioned-broker-service.md
       - Owner provisioning client: owner-provisioning-client.md
       - Provisioning lifecycle: provisioning-lifecycle.md
@@ -119,6 +128,9 @@ nav:
       - Restricted firmware candidate: broker-restricted-firmware.md
       - Partner hardware validation: partner-hardware-validation.md
       - Protected-runtime evidence: protected-runtime-evidence.md
+      - Experimental hybrid key/share sealing: hybrid-key-sealing.md
+      - Experimental hybrid renewal signatures: hybrid-renewals.md
+      - Experimental loaded-model integrity: model-memory-integrity.md
       - Runnable examples: https://github.com/agentrust-io/integrations/tree/main/examples/weight-custody-manifest
   - Project:
       - Roadmap: roadmap.md

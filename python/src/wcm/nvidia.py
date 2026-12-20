@@ -67,7 +67,7 @@ from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, utils
 
-from ._quote_verify import QuoteVerification, TrustStore, verify_cert_chain
+from ._quote_verify import QuoteVerification, TrustStore, _nonce_bytes, _unique_object, verify_cert_chain
 
 # The report's 4-byte header is followed by the raw 32-byte challenge nonce.
 NVIDIA_NONCE_OFFSET = 4
@@ -246,11 +246,18 @@ class NvidiaGpuVerifier:
         ``cert_chain_pem`` (the PEM device cert chain, leaf first). ``expected_nonce``
         is the KBS challenge nonce (hex); it must appear raw at offset 4 in the
         report, which is what binds this report to the CPU quote's shared nonce.
+        Both base64 layers are decoded strictly; a character outside the base64
+        alphabet, whitespace included, is a denial rather than being skipped.
         """
         current = now if now is not None else _utcnow()
         try:
-            doc = json.loads(base64.b64decode(evidence_b64))
-            report = base64.b64decode(doc["report_b64"])
+            doc = json.loads(
+                base64.b64decode(evidence_b64, validate=True),
+                object_pairs_hook=_unique_object,
+            )
+            if not isinstance(doc, dict):
+                raise ValueError("GPU evidence must be a JSON object")
+            report = base64.b64decode(doc["report_b64"], validate=True)
             certs = load_pem_certificates(doc["cert_chain_pem"].encode())
         except RecursionError as exc:
             # RecursionError is json.loads on deeply nested input.
@@ -279,9 +286,9 @@ class NvidiaGpuVerifier:
             )
 
         try:
-            expected = bytes.fromhex(expected_nonce)
-        except ValueError:
-            return QuoteVerification(False, "expected_nonce is not valid hex")
+            expected = _nonce_bytes(expected_nonce)
+        except ValueError as exc:
+            return QuoteVerification(False, str(exc))
         actual = report[NVIDIA_NONCE_OFFSET : NVIDIA_NONCE_OFFSET + _NONCE_LEN]
         if actual != expected:
             return QuoteVerification(

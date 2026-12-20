@@ -25,6 +25,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from ._challenge import Challenge, ChallengeError, ChallengeStore
 from ._quote_verify import QuoteFormatError, QuoteVerifier
 from ._seal import SealError, seal_to_public_key
+from .hybrid_seal import (
+    HYBRID_TRANSPORT_PROFILE, hybrid_transport_binding, seal_to_hybrid_public_key,
+)
 from .nvidia import NvidiaGpuVerifier
 from .gpu_revocation import NvidiaOcspClient, chain_from_evidence, check_chain
 from .attestation import CompositeEvidence
@@ -36,6 +39,7 @@ from .models import (
 )
 from .snp import parse_snp_report
 from .renewal import (
+    RenewalSigningKey,
     RenewalDecision,
     evidence_identity,
     manifest_identity,
@@ -107,6 +111,8 @@ def _normalize_platform_instances(
     """Validate an operator CHIP_ID list; None means the check is not required."""
     if values is None:
         return None
+    if isinstance(values, (str, bytes)):
+        raise ValueError("allowed_platform_instances must be a collection of hex strings, not a bare string")
     out: set[str] = set()
     for value in values:
         if not isinstance(value, str):
@@ -144,15 +150,37 @@ class KeyBrokerService:
         require_channel_binding: bool = True,
         require_cpu_quote_verification: bool = False,
         require_gpu_report_verification: bool = False,
-        renewal_signing_key: Optional[Ed25519PrivateKey] = None,
+        renewal_signing_key: Optional[RenewalSigningKey] = None,
         renewal_decision_ttl_seconds: int = 60,
         memory_fingerprint_public_key_b64url: Optional[str] = None,
         allow_legacy_memory_fingerprint: bool = False,
         trusted_manifest_identities: Optional[Iterable[str]] = None,
         allowed_platform_instances: Optional[Iterable[str]] = None,
+        transport_profile: str = "x25519",
     ) -> None:
-        if renewal_decision_ttl_seconds <= 0:
-            raise ValueError("renewal_decision_ttl_seconds must be positive")
+        if transport_profile not in ("x25519", HYBRID_TRANSPORT_PROFILE):
+            raise ValueError("unsupported transport_profile")
+        if transport_profile == HYBRID_TRANSPORT_PROFILE and not require_channel_binding:
+            raise ValueError("hybrid transport requires channel binding")
+        self._transport_profile = transport_profile
+        if (
+            isinstance(challenge_ttl_seconds, bool)
+            or not isinstance(challenge_ttl_seconds, int)
+            or challenge_ttl_seconds <= 0
+        ):
+            raise ValueError("challenge_ttl_seconds must be a positive integer")
+        if (
+            isinstance(max_attestation_cache_age_seconds, bool)
+            or not isinstance(max_attestation_cache_age_seconds, int)
+            or max_attestation_cache_age_seconds < 0
+        ):
+            raise ValueError("max_attestation_cache_age_seconds must be a non-negative integer")
+        if (
+            isinstance(renewal_decision_ttl_seconds, bool)
+            or not isinstance(renewal_decision_ttl_seconds, int)
+            or renewal_decision_ttl_seconds <= 0
+        ):
+            raise ValueError("renewal_decision_ttl_seconds must be a positive integer")
         # keystore maps weights_hash -> the decryption key to release.
         self._keystore: dict[str, bytes] = dict(keystore)
         self._now = now or _utcnow
@@ -164,8 +192,9 @@ class KeyBrokerService:
         # closed when it cannot be answered (see wcm.gpu_revocation).
         self._gpu_revocation = gpu_revocation_client
         # When set, the CPU quote's raw bytes are cryptographically verified
-        # (signature + cert chain + nonce binding). When None, the gate trusts
-        # the structured fields only, and says so in the check detail.
+        # (signature + cert chain + nonce and transport-key binding). When None,
+        # only classical mode can waive this with an explicit structural-only
+        # manifest policy. Hybrid release always requires a verified CPU quote.
         self._cpu_quote_verifier = cpu_quote_verifier
         # When set, the GPU report's raw bytes are cryptographically verified
         # (signature + cert chain to NVIDIA's device root + nonce binding), the
@@ -181,9 +210,18 @@ class KeyBrokerService:
         # Passing False restores the unsealed release shape and should be reserved
         # for tests and channels the caller has bound some other way.
         self._require_channel_binding = require_channel_binding
-        self._require_cpu_quote_verification = require_cpu_quote_verification
+        # Hybrid recipient authentication cannot be waived by the manifest or
+        # require_cpu_quote_verification=False: descriptor validation alone
+        # does not prove that the recipient key belongs to an attested runtime.
+        self._require_cpu_quote_verification = (
+            require_cpu_quote_verification or transport_profile == HYBRID_TRANSPORT_PROFILE
+        )
         self._require_gpu_report_verification = require_gpu_report_verification
-        self._renewal_signing_key = renewal_signing_key or Ed25519PrivateKey.generate()
+        self._renewal_signing_key = (
+            Ed25519PrivateKey.generate() if renewal_signing_key is None else renewal_signing_key
+        )
+        # Invalid hybrid configuration must not silently select a new Ed25519 key.
+        renewal_public_key(self._renewal_signing_key)
         self._renewal_ttl = renewal_decision_ttl_seconds
         self._memory_fingerprint_public_key = memory_fingerprint_public_key_b64url
         self._allow_legacy_memory_fingerprint = allow_legacy_memory_fingerprint
@@ -325,7 +363,7 @@ class KeyBrokerService:
 
         # 7. Attestation-key revocation freshness (v0.8) when required.
         revocation_check, evidence_not_after = self._check_attestation_revocation(
-            manifest, evidence, renewal
+            manifest, evidence, renewal, gpu_report_passed=gpu_report_check.passed
         )
         checks.append(revocation_check)
 
@@ -361,7 +399,10 @@ class KeyBrokerService:
             transport_public_key = evidence.cpu.transport_public_key
             if key is not None and transport_public_key is not None:
                 try:
-                    sealed_key = seal_to_public_key(transport_public_key, key)
+                    if self._transport_profile == HYBRID_TRANSPORT_PROFILE:
+                        sealed_key = seal_to_hybrid_public_key(transport_public_key, key)
+                    else:
+                        sealed_key = seal_to_public_key(transport_public_key, key)
                 except SealError as exc:
                     # Nothing can be sealed to this key, so nothing is released.
                     checks.append(CheckResult("key_sealed", False, str(exc)))
@@ -589,6 +630,12 @@ class KeyBrokerService:
                     b"",
                 )
             return CheckResult("channel_binding", True, "not required"), b""
+        if self._transport_profile == HYBRID_TRANSPORT_PROFILE:
+            try:
+                binding = hybrid_transport_binding(tpk)
+            except SealError as exc:
+                return CheckResult("channel_binding", False, str(exc)), b""
+            return CheckResult("channel_binding", True, HYBRID_TRANSPORT_PROFILE), binding
         if not isinstance(tpk, str) or any(c not in "0123456789abcdef" for c in tpk):
             return (
                 CheckResult("channel_binding", False, "transport_public_key is not valid hex"),
@@ -823,7 +870,7 @@ class KeyBrokerService:
 
     def _check_attestation_revocation(
         self, manifest: WeightCustodyManifest, evidence: CompositeEvidence,
-        renewal: bool = False,
+        renewal: bool = False, *, gpu_report_passed: bool,
     ) -> tuple[CheckResult, Optional[datetime]]:
         """The configured set, and then NVIDIA, when a client is configured.
 
@@ -860,6 +907,11 @@ class KeyBrokerService:
                 False,
                 "a live GPU revocation check is required and the evidence carries no "
                 "GPU certificate chain to ask about",
+            ), None
+        if not gpu_report_passed:
+            return CheckResult(
+                "attestation_revocation", False,
+                "GPU report verification did not pass; vendor revocation was not queried",
             ), None
         try:
             chain = chain_from_evidence(gpu.quote_b64)

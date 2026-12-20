@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from wcm.cli import main
 from wcm.conformance import (
     COVERAGE_NOTES,
@@ -104,6 +106,40 @@ def test_score_a_truncated_results_file(tmp_path: Path, capsys):
     assert "no result reported" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize(
+    ("payload", "reason"),
+    [
+        ({}, "results must be an array"),
+        ({"results": {}}, "results must be an array"),
+        ({"results": [None]}, "results[0] must be an object"),
+        ({"results": [{}]}, "results[0].id must be a nonempty string"),
+        ({"results": [{"id": 42}]}, "results[0].id must be a nonempty string"),
+        ({"results": [{"id": "  "}]}, "results[0].id must be a nonempty string"),
+    ],
+)
+def test_malformed_result_rows_are_input_errors(tmp_path: Path, capsys, payload, reason):
+    path = tmp_path / "results.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    assert main(["conformance", "--results", str(path)]) == 1
+    out = capsys.readouterr()
+    assert f"{path}: {reason}" in out.err
+    assert not out.out
+
+
+@pytest.mark.parametrize("second_verdict", ["accept", "reject"])
+def test_repeated_vector_ids_are_input_errors(tmp_path: Path, capsys, second_verdict):
+    rows = [
+        {"id": "sample-run", "verdict": "accept"},
+        {"id": "sample-run", "verdict": second_verdict},
+    ]
+    path = tmp_path / "results.json"
+    path.write_text(json.dumps({"results": rows}), encoding="utf-8")
+    assert main(["conformance", "--results", str(path)]) == 1
+    out = capsys.readouterr()
+    assert "results[1].id repeats vector ID 'sample-run'" in out.err
+    assert not out.out
+
+
 def test_list_vectors(capsys):
     assert main(["conformance", "--list-vectors"]) == 0
     out = capsys.readouterr().out
@@ -117,3 +153,24 @@ def test_list_codes(capsys):
     # Every level's codes are listed, including the levels without vectors.
     for prefix in ("WCM-L1-", "WCM-L2-", "WCM-L3-", "WCM-L4-"):
         assert prefix in out
+
+
+def test_empty_array_is_a_scored_failure_not_an_input_error(tmp_path: Path, capsys):
+    path = tmp_path / "empty.json"
+    path.write_text(json.dumps({"results": []}), encoding="utf-8")
+    assert main(["conformance", "--results", str(path)]) == 1
+    out = capsys.readouterr()
+    assert not out.err
+    assert "no result reported" in out.out
+
+
+def test_unknown_result_ids_are_reported_not_silently_discarded(tmp_path: Path, capsys):
+    payload = _perfect_results()
+    payload["results"].append({"id": "future-vector", "verdict": "accept"})
+    path = tmp_path / "future.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    assert main(["conformance", "--results", str(path)]) == 1
+    out = capsys.readouterr()
+    assert not out.err
+    assert "future-vector" in out.out
+    assert "result reported for a vector this suite does not have" in out.out
