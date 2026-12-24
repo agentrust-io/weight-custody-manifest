@@ -1,0 +1,65 @@
+{
+  "relation": "WCM-SMOLLM2-Q16-V1",
+  "scheme": "Groth16/BN254",
+  "verification_key_sha256": "b87b906d594c8e66c1d5ff9cd5a06966a05e401f0e5e1033f361af7994c98299",
+  "artifact_digest_recipe": "wcm-artifact-digest/v1",
+  "inventory_filename": "model.safetensors",
+  "upstream": "HuggingFaceTB/SmolLM2-135M",
+  "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "tensor": "model.layers.0.input_layernorm.weight",
+  "shape": [
+    576
+  ],
+  "quantization_checked_elements": 576,
+  "projected_indices": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "coefficients": [
+    1,
+    -2,
+    3,
+    -4
+  ],
+  "denominator": 65536,
+  "releases": {
+    "bf16": {
+      "checkpoint_sha256": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+      "size": 269060552,
+      "weights_hash": "sha256:f116b7ae5d100eb2fd645b8fd9f7a93e3565002c6cf79b6283e3e96fbabb1d37",
+      "tensor_sha256": "993f621dc12632e1e9ff4a2655b9582471ab38e259076839e29af5e5c97cd030",
+      "q16_values": [
+        1224,
+        1200,
+        -2384,
+        -2176
+      ],
+      "public_commitment": "sha256:355bf40ceac4e6753e23776f2208a867b9d91a03496b1a4becb71a150a998073",
+      "projection_numerator": 376,
+      "proof_sha256": "6c8f4812283e8ef4be7a7163d8e958740635d9df2b02ed443d2cefbf2404759f"
+    },
+    "fp8": {
+      "checkpoint_sha256": "1e20ab7c64d6c40ed3133763f6ac3ed644a1b34feb5b0a9760ab3d5e3ae2c0e8",
+      "size": 134546072,
+      "weights_hash": "sha256:e9ffe67a2f45a31af81f0e7c8dc41121bfb0a806ee6906178708c5bf457cd034",
+      "tensor_sha256": "bcd7b8db1fb30b3b4337ad57462def78b81f4ea46b2b31574fe5cf80c3f9dd40",
+      "q16_values": [
+        1280,
+        1152,
+        -2304,
+        -2048
+      ],
+      "public_commitment": "sha256:410ab0b9d02ad9976811444d78fe9abe0a13f012dc1f0a8d9cd80ce73c778ac8",
+      "projection_numerator": 256,
+      "proof_sha256": "7c8ccaa5998643fa21da25c99fa774df0dd00f97ace439a0e1df632d6baeff18"
+    }
+  },
+  "refused": [
+    "substituted proof",
+    "changed output",
+    "changed release",
+    "changed weight commitment"
+  ]
+}
