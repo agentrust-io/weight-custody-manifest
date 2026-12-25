@@ -74,6 +74,8 @@ for STH roots and `^[0-9a-f]{64}$` for 32-byte X25519 transport public keys),
 refusing uppercase or whitespace-padded hex strings at the gate rather than
 later at key sealing or with unhandled `TypeError`/`ValueError`.
 
+**Proposed fix.** Align canonical number notation and string escapes with RFC 8785; affected historical signed bytes need the maintainer compatibility decision documented in `python/docs/canonical-byte-compatibility.md`.
+
 **Fixed (#252).** GPU revocation chain extraction rejects duplicate JSON members,
 non-object containers, invalid PEM field types and non-base64 input characters.
 When GPU report verification fails or raises, the KBS refuses the configured
