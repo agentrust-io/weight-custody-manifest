@@ -74,6 +74,15 @@ for STH roots and `^[0-9a-f]{64}$` for 32-byte X25519 transport public keys),
 refusing uppercase or whitespace-padded hex strings at the gate rather than
 later at key sealing or with unhandled `TypeError`/`ValueError`.
 
+**Fixed, provisional compatibility (#217).** GPU identity extraction recognizes
+NVDAOD profile 0 through major 2, retains versioned entry value types and rejects
+future major versions, unknown profiles, truncated/overrunning entries and
+duplicate IDs. Driver/VBIOS identity fields require their documented value type.
+The payload-only parser API and legacy H100 controls remain; explicit legacy
+version entries now reject malformed u16 values and unsupported future majors.
+Vendor structural and synthetic signed/KBS tests do not establish live versioned
+GPU acceptance. See `python/docs/nvdaod-identity.md` for provenance and limits.
+
 **Fixed (#252).** GPU revocation chain extraction rejects duplicate JSON members,
 non-object containers, invalid PEM field types and non-base64 input characters.
 When GPU report verification fails or raises, the KBS refuses the configured
